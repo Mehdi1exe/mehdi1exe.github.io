@@ -1,0 +1,546 @@
+/* ---------------------------------------------------------------------------
+ * game.css — Layout und Oberflaeche.
+ *
+ * Bewusst ohne moderne Layout-Features (kein Grid, kein clamp(), keine
+ * benutzerdefinierten Eigenschaften), damit der NetFront-Browser des
+ * Nintendo 2DS/3DS die Seite genauso darstellt wie ein aktueller Browser.
+ * Bemessungsgrundlage ist ein 320x240-Fenster; alles darueber skaliert hoch.
+ * ------------------------------------------------------------------------- */
+
+* { -webkit-box-sizing: border-box; box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #101014;
+  color: #e8e8e8;
+  font-family: "Lucida Console", Monaco, "Courier New", monospace;
+  font-size: 12px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+  -webkit-text-size-adjust: none;
+}
+
+#app {
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  overflow: hidden;
+}
+
+#view {
+  display: block;
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%;
+  height: 100%;
+  background: #6ba3d6;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+
+#flash {
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  display: none;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ===========================================================================
+ * HUD
+ * ========================================================================= */
+#hud {
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  opacity: 0.85;
+}
+#crosshair:before, #crosshair:after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.55);
+}
+#crosshair:before { left: 6px; top: 0; width: 2px; height: 14px; }
+#crosshair:after  { left: 0; top: 6px; width: 14px; height: 2px; }
+
+#bottom {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 4px;
+  text-align: center;
+}
+
+/* --- Leben / Nahrung / Luft --------------------------------------------- */
+#vitals {
+  width: 232px;
+  margin: 0 auto 3px auto;
+  height: 22px;
+  position: relative;
+}
+.pips { position: absolute; top: 0; height: 9px; }
+#hearts { left: 0; }
+#foodbar { right: 0; }
+#airbar { right: 0; top: 11px; }
+
+.pip {
+  float: left;
+  width: 9px;
+  height: 9px;
+  margin-right: 2px;
+  background: rgba(0,0,0,0.42);
+  border: 1px solid rgba(0,0,0,0.5);
+}
+.pips.right .pip { float: right; margin: 0 0 0 2px; }
+
+.pip.heart.full { background: #e03a30; }
+.pip.heart.half { background: -webkit-linear-gradient(left, #e03a30 50%, rgba(0,0,0,0.42) 50%);
+                  background: linear-gradient(to right, #e03a30 50%, rgba(0,0,0,0.42) 50%); }
+.pip.food.full  { background: #c8871f; }
+.pip.food.half  { background: -webkit-linear-gradient(left, #c8871f 50%, rgba(0,0,0,0.42) 50%);
+                  background: linear-gradient(to right, #c8871f 50%, rgba(0,0,0,0.42) 50%); }
+.pip.air        { border-radius: 50%; }
+.pip.air.full   { background: #64c8f0; }
+
+/* --- Schnellzugriff ------------------------------------------------------ */
+#hotbar {
+  display: inline-block;
+  padding: 2px;
+  background: rgba(0,0,0,0.42);
+  border: 2px solid rgba(20,20,20,0.75);
+  pointer-events: auto;
+  font-size: 0;
+}
+
+.slot {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  width: 34px;
+  height: 34px;
+  margin: 1px;
+  background-color: rgba(139,139,139,0.55);
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: 26px 26px;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-right-color: rgba(0,0,0,0.4);
+  border-bottom-color: rgba(0,0,0,0.4);
+  cursor: pointer;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+}
+.slot.hot.sel {
+  border: 2px solid #fff;
+  margin: 0;
+  box-shadow: 0 0 0 1px #000 inset;
+}
+
+.slot .icon {
+  position: absolute;
+  left: 3px; top: 3px; right: 3px; bottom: 3px;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: contain;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+}
+
+.slot .count {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 11px;
+  line-height: 11px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000;
+  pointer-events: none;
+}
+
+/* --- Text-Einblendungen -------------------------------------------------- */
+#itemname, #toast {
+  position: absolute;
+  left: 0; right: 0;
+  text-align: center;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+  opacity: 0;
+  font-size: 13px;
+}
+#itemname { bottom: 68px; }
+#toast { top: 12px; }
+#itemname.visible, #toast.visible { opacity: 1; }
+#toast.visible {
+  display: inline-block;
+  left: 50%;
+  right: auto;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: rgba(0,0,0,0.6);
+  white-space: nowrap;
+}
+
+#debug {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  display: none;
+  padding: 3px 5px;
+  background: rgba(0,0,0,0.5);
+  color: #d8ffd8;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: left;
+}
+
+/* ===========================================================================
+ * Bildschirmtasten
+ * ========================================================================= */
+#touch {
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.tb {
+  position: absolute;
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+  background: rgba(28,28,32,0.55);
+  border: 2px solid rgba(255,255,255,0.28);
+  color: #fff;
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+.tb.pressed { background: rgba(120,190,120,0.75); }
+
+.dpad { position: absolute; left: 6px; bottom: 46px; width: 96px; height: 96px; }
+.dpad .tb { width: 32px; height: 32px; font-size: 13px; }
+.dpad .up    { left: 32px; top: 0; }
+.dpad .left  { left: 0;    top: 32px; }
+.dpad .right { left: 64px; top: 32px; }
+.dpad .down  { left: 32px; top: 64px; }
+
+.actions { position: absolute; right: 6px; bottom: 46px; width: 92px; }
+.actions .tb {
+  position: relative;
+  display: block;
+  width: 92px;
+  height: 22px;
+  margin-bottom: 3px;
+}
+.actions .tb.big { height: 28px; font-size: 11px; }
+
+/* ===========================================================================
+ * Bildschirme (Inventar, Ofen, Menue)
+ * ========================================================================= */
+#overlay {
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.62);
+  z-index: 40;
+  overflow: auto;
+}
+.screen {
+  width: 100%;
+  min-height: 100%;
+  padding: 6px;
+  text-align: center;
+}
+
+.panel {
+  display: inline-block;
+  min-width: 260px;
+  max-width: 460px;
+  margin: 6px auto;
+  padding: 8px;
+  background: #c6c6c6;
+  border: 3px solid #f8f8f8;
+  border-right-color: #545454;
+  border-bottom-color: #545454;
+  color: #2c2c2c;
+  text-align: left;
+}
+
+.panel-head {
+  position: relative;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #8b8b8b;
+  font-size: 14px;
+  font-weight: bold;
+}
+.panel-head .x {
+  position: absolute;
+  right: 0; top: -2px;
+  width: 22px; height: 20px;
+  padding: 0;
+  background: #8b8b8b;
+  border: 2px solid #f8f8f8;
+  border-right-color: #545454;
+  border-bottom-color: #545454;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Feldkantenlaenge inkl. Aussenabstand: 34 + 2*1 = 36 px (box-sizing:
+   border-box, der Rahmen liegt also innerhalb der 34 px). Die Raster
+   bekommen daraus ihre feste Spaltenzahl — ohne exakte Breite fliessen
+   je nach Fensterbreite 12 oder 13 Felder in eine Zeile. */
+.grid { font-size: 0; }
+.grid.craft.s2 { width: 72px;  display: inline-block; vertical-align: middle; }
+.grid.craft.s3 { width: 108px; display: inline-block; vertical-align: middle; }
+.grid.out { display: inline-block; vertical-align: middle; }
+.grid.main   { width: 324px; margin: 0 auto; }   /* 9 x 36 */
+.grid.hotrow { width: 324px; margin: 0 auto; }
+.grid.palette {
+  width: 324px;
+  margin: 0 auto;
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.panel .slot {
+  background-color: #8b8b8b;
+  border: 2px solid #545454;
+  border-right-color: #f8f8f8;
+  border-bottom-color: #f8f8f8;
+}
+
+.craft-row { text-align: center; padding: 4px 0; }
+.craft-row .arrow {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0 10px;
+  font-size: 18px;
+  color: #4a4a4a;
+}
+
+.sep { height: 2px; margin: 6px 0; background: #8b8b8b; }
+
+.tabs { margin: 6px 0 4px 0; }
+.tab {
+  padding: 3px 8px;
+  margin-right: 4px;
+  background: #8b8b8b;
+  border: 2px solid #f8f8f8;
+  border-right-color: #545454;
+  border-bottom-color: #545454;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.tab.active { background: #6a8f56; }
+
+/* --- Ofen ---------------------------------------------------------------- */
+.furnace-body { text-align: center; padding: 6px 0; }
+.fcol, .fmid { display: inline-block; vertical-align: middle; }
+.fcol { width: 44px; }
+.fmid { width: 90px; padding: 0 8px; }
+
+.flame {
+  width: 18px; height: 18px;
+  margin: 4px auto;
+  background: #6b6b6b;
+  border-radius: 3px;
+}
+.flame.lit { background: #f0a020; box-shadow: 0 0 6px #f0a020; }
+
+.progress {
+  height: 12px;
+  background: #6b6b6b;
+  border: 2px solid #545454;
+}
+.progress .fill { height: 100%; width: 0; background: #d8d8d8; }
+
+/* --- Menue ---------------------------------------------------------------- */
+.panel.menu { min-width: 280px; }
+.btnrow { margin-bottom: 4px; }
+.mc-btn {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 6px 8px;
+  background: #8b8b8b;
+  border: 2px solid #f8f8f8;
+  border-right-color: #545454;
+  border-bottom-color: #545454;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  text-shadow: 1px 1px 0 #383838;
+  cursor: pointer;
+}
+.mc-btn:hover { background: #9d9d9d; }
+.mc-btn.small { display: inline-block; width: auto; margin: 0; padding: 3px 10px; }
+
+.options .orow {
+  position: relative;
+  margin-bottom: 5px;
+  font-size: 11px;
+  line-height: 18px;
+}
+/* Prozentbreiten statt fester Pixel: sonst bricht ein laengerer Wert wie
+   "20 Blöcke" innerhalb der Wertspalte um und zerreisst die Zeile. */
+.options label { display: inline-block; width: 56%; vertical-align: top; }
+.options .val {
+  display: inline-block; width: 42%;
+  text-align: right; white-space: nowrap; vertical-align: top;
+}
+.options input[type=range] { display: block; width: 100%; margin-top: 2px; }
+
+.menu-info { font-size: 10px; line-height: 14px; color: #4a4a4a; }
+
+.panel.dead { text-align: center; background: #b04040; color: #fff; border-color: #e07070; }
+.panel.dead .panel-head { border-color: #e07070; }
+
+/* --- Cursor-Stapel -------------------------------------------------------- */
+.cursor-stack {
+  position: fixed;
+  width: 32px; height: 32px;
+  z-index: 90;
+  pointer-events: none;
+}
+.cursor-stack .icon {
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: contain;
+  image-rendering: pixelated;
+}
+.cursor-stack .count {
+  position: absolute;
+  right: 0; bottom: 0;
+  color: #fff;
+  font-size: 11px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* ===========================================================================
+ * Ladebildschirm
+ * ========================================================================= */
+#loading {
+  position: absolute;
+  left: 0; top: 0; right: 0; bottom: 0;
+  z-index: 100;
+  background: #1c2430;
+  text-align: center;
+}
+.loadbox {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 260px;
+  margin: -70px 0 0 -130px;
+}
+.loadbox h1 {
+  margin: 0 0 4px 0;
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: #b7d98a;
+  text-shadow: 2px 2px 0 #2b3a20;
+}
+.loadbox .sub { margin: 0 0 14px 0; font-size: 10px; color: #8ba0b8; }
+.loadtrack {
+  height: 14px;
+  background: #0e141c;
+  border: 2px solid #46586e;
+}
+#loadbar { height: 100%; width: 0; background: #7bb356; }
+#loadtext { margin: 8px 0 0 0; font-size: 11px; color: #c8d6e4; }
+.platform { margin: 10px 0 0 0; font-size: 10px; color: #6d829a; }
+
+/* ===========================================================================
+ * Sehr kleine Fenster: Nintendo 2DS/3DS (320x240 bzw. 400x240)
+ * ========================================================================= */
+@media (max-width: 430px), (max-height: 300px) {
+  body { font-size: 11px; }
+
+  .slot { width: 26px; height: 26px; background-size: 20px 20px; }
+  .slot .count { font-size: 9px; line-height: 9px; }
+
+  #vitals { width: 180px; height: 18px; }
+  .pip { width: 7px; height: 7px; margin-right: 1px; }
+  .pips.right .pip { margin: 0 0 0 1px; }
+  #airbar { top: 9px; }
+
+  #hotbar { padding: 1px; border-width: 1px; }
+  #itemname { bottom: 54px; font-size: 10px; }
+  #toast { top: 4px; font-size: 10px; }
+  #toast.visible { padding: 2px 6px; }
+  #crosshair { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+  #crosshair:before { left: 4px; width: 2px; height: 10px; }
+  #crosshair:after  { top: 4px; width: 10px; height: 2px; }
+
+  .dpad { left: 2px; bottom: 32px; width: 69px; height: 69px; }
+  .dpad .tb { width: 23px; height: 23px; font-size: 10px; }
+  .dpad .up    { left: 23px; top: 0; }
+  .dpad .left  { left: 0;    top: 23px; }
+  .dpad .right { left: 46px; top: 23px; }
+  .dpad .down  { left: 23px; top: 46px; }
+
+  /* Zweispaltig statt untereinander — sieben Tasten in einer Spalte waeren
+     bei 240 px Hoehe fast der halbe Bildschirm. */
+  .actions { right: 2px; bottom: 32px; width: 96px; font-size: 0; }
+  .actions .tb, .actions .tb.big {
+    position: relative;
+    display: inline-block;
+    width: 45px;
+    height: 21px;
+    margin: 0 1px 2px 1px;
+    font-size: 9px;
+  }
+
+  .panel { min-width: 0; width: 98%; padding: 5px; border-width: 2px; }
+  .panel-head { font-size: 12px; }
+
+  /* Feldkantenlaenge hier 26 + 2 = 28 px */
+  .grid.craft.s2 { width: 56px; }
+  .grid.craft.s3 { width: 84px; }
+  .grid.main, .grid.hotrow, .grid.palette { width: 252px; }   /* 9 x 28 */
+  .grid.palette { max-height: 92px; }
+  .options .orow { margin-bottom: 3px; font-size: 10px; line-height: 15px; }
+  .options label, .options .val { font-size: 10px; }
+  .mc-btn { padding: 3px 5px; font-size: 10px; margin-bottom: 3px; }
+  .mc-btn.small { padding: 1px 8px; }
+  .panel-head { margin-bottom: 4px; padding-bottom: 2px; }
+  .sep { margin: 4px 0; }
+  .menu-info { font-size: 9px; line-height: 12px; }
+
+  .loadbox { width: 220px; margin-left: -110px; }
+  .loadbox h1 { font-size: 20px; }
+}
+
+/* Sehr schmal und quer (Bildschirm des 2DS im Querformat) */
+@media (max-height: 260px) {
+  #bottom { bottom: 2px; }
+  .dpad { bottom: 30px; }
+  .actions { bottom: 30px; }
+}

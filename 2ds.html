@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Minecraft — Nintendo 2DS / 3DS</title>
+<meta name="viewport" content="width=320, initial-scale=1">
+<style>
+/* Bewusst einfaches CSS: der NetFront-Browser des 3DS kann kein Flexbox,
+   kein Grid und keine benutzerdefinierten Eigenschaften. */
+html, body {
+  margin: 0; padding: 0;
+  background: #1c2430; color: #e0e8f0;
+  font-family: "Lucida Console", Monaco, monospace;
+  font-size: 12px; line-height: 16px;
+}
+.wrap { padding: 8px 10px 16px 10px; }
+h1 {
+  margin: 4px 0 2px 0; font-size: 20px; letter-spacing: 1px;
+  color: #b7d98a; text-shadow: 2px 2px 0 #2b3a20;
+}
+.sub { margin: 0 0 10px 0; font-size: 10px; color: #8ba0b8; }
+a.btn {
+  display: block; margin: 0 0 6px 0; padding: 9px 8px;
+  background: #6a8f56; border: 2px solid #a8d888;
+  border-right-color: #3c5630; border-bottom-color: #3c5630;
+  color: #fff; text-decoration: none; text-align: center; font-size: 13px;
+}
+a.btn.alt { background: #56708f; border-color: #88b0d8;
+            border-right-color: #30455c; border-bottom-color: #30455c; }
+h2 { margin: 12px 0 4px 0; font-size: 12px; color: #b7d98a; }
+table { border-collapse: collapse; width: 100%; font-size: 11px; }
+td { padding: 2px 4px; border-bottom: 1px solid #2b3646; vertical-align: top; }
+td.k { color: #9fc7f0; white-space: nowrap; width: 42%; }
+.note { margin-top: 10px; padding: 6px; background: #232d3c;
+        border-left: 3px solid #6a8f56; font-size: 10px; line-height: 14px; }
+#info { margin-top: 8px; font-size: 10px; color: #6d829a; word-wrap: break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Minecraft</h1>
+  <p class="sub">Fassung für Nintendo 2DS / 3DS · ohne WebGL</p>
+
+  <a class="btn" href="index.html?preset=nintendo">Spiel starten</a>
+  <a class="btn alt" href="index.html?preset=nintendo&amp;new=1">Neue Welt (Speicherstand verwerfen)</a>
+  <a class="btn alt" href="index.html?preset=low">Größere Welt (langsamer)</a>
+
+  <h2>Steuerung auf dem Handheld</h2>
+  <table>
+    <tr><td class="k">Umsehen</td><td>Mit dem Stylus über das Bild ziehen</td></tr>
+    <tr><td class="k">Gehen</td><td>Steuerkreuz unten links antippen und halten</td></tr>
+    <tr><td class="k">Abbauen</td><td>Block antippen, oder Taste „Abbauen“ halten</td></tr>
+    <tr><td class="k">Setzen</td><td>Taste „Setzen“</td></tr>
+    <tr><td class="k">Springen</td><td>Taste „Sprung“</td></tr>
+    <tr><td class="k">Inventar</td><td>Taste „Inventar“</td></tr>
+    <tr><td class="k">Feld teilen</td><td>Im Inventar lange auf ein Feld drücken</td></tr>
+    <tr><td class="k">Einstellungen</td><td>Taste „Menü“</td></tr>
+  </table>
+
+  <div class="note">
+    Der Browser zeigt die Seite auf dem oberen Bildschirm. Zum Tippen unten
+    auf <b>Bildschirm tauschen</b> gehen — dann liegt das Spielbild auf dem
+    Touchscreen und der Stylus funktioniert.
+  </div>
+
+  <h2>Wenn es ruckelt</h2>
+  <div class="note">
+    Im Menü <b>Auflösung</b> höher stellen (1:8 oder 1:10) und
+    <b>Sichtweite</b> senken. Die Einstellung <b>Automatisch anpassen</b>
+    regelt das sonst selbst nach — sie braucht ein paar Sekunden.
+    <b>Dauerlauf</b> ersetzt das Halten des Steuerkreuzes.
+  </div>
+
+  <p id="info"></p>
+</div>
+
+<script>
+/* ES5, keine Pfeilfunktionen — der 3DS-Browser kann kein ES6. */
+(function () {
+  var ua = navigator.userAgent || '';
+  var nin = /Nintendo\s*(New\s*)?[32]DS/i.test(ua) || /New Nintendo 3DS/i.test(ua);
+  var el = document.getElementById('info');
+  var txt = nin ? 'Nintendo-Browser erkannt — die Sparvorgabe ist bereits gesetzt.'
+                : 'Kein Nintendo-Browser erkannt. Die Sparvorgabe lässt sich trotzdem starten.';
+  el.appendChild(document.createTextNode(txt));
+}());
+</script>
+</body>
+</html>
