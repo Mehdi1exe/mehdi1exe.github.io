@@ -398,3 +398,14 @@ code{padding:.1rem .28rem;border-radius:4px;background:var(--panel-soft)}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   #intro{display:none}
 }
+
+/* Freundesliste und direkte Herausforderungen */
+.friends-box{border-top:1px solid var(--line);padding-top:.75rem}
+.friends-box summary{cursor:pointer;color:var(--text);font-weight:700;font-size:.85rem}
+.friend-add-row{display:flex;gap:.45rem}.friend-add-row input{min-width:0;flex:1}
+.friend-subtitle{display:block;font-size:.78rem;margin:.25rem 0 .45rem;color:var(--text)}
+.friend-list{display:grid;gap:.4rem}
+.friend-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .65rem;background:var(--bg-raised);border:1px solid var(--line);border-radius:9px;font-size:.78rem}
+.friend-row span{min-width:0;overflow-wrap:anywhere}.friend-row small{color:var(--muted)}
+.friend-row button{padding:.35rem .55rem;font-size:.72rem;white-space:nowrap}
+.friend-empty{font-size:.76rem;color:var(--muted);margin:.2rem 0}.friend-online{color:#7fbf8b}

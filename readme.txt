@@ -1,4 +1,4 @@
-chess.de – Version 9
+chess.de – Version 10
 ====================
 
 Was ist neu?
@@ -21,7 +21,7 @@ WICHTIG: So veröffentlichst du die neue Version
 3. Überschreibe die alten Dateien. Alte Dateien, die nicht mehr benötigt werden, kannst du entfernen.
 4. Öffne Settings > Pages und prüfe, ob Branch "main" und Ordner "/ (root)" gewählt sind.
 5. Warte, bis GitHub Pages die neue Version veröffentlicht hat, dann öffne die Website mit Strg+F5.
-6. Unten auf der Seite muss "Version 9" stehen.
+6. Unten auf der Seite muss "Version 10" stehen.
 
 Konten und automatische Online-Gegnersuche einrichten (Supabase)
 -----------------------------------------------------------------

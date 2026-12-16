@@ -1,4 +1,4 @@
--- chess.de Version 9
+-- chess.de Version 10
 -- In Supabase: SQL Editor -> New query -> gesamten Inhalt ausführen.
 -- Dieses Skript ist idempotent und kann bei Bedarf erneut ausgeführt werden.
 
@@ -456,3 +456,135 @@ grant execute on function public.chess_match_status() to authenticated;
 grant execute on function public.chess_cancel_matchmaking() to authenticated;
 grant execute on function public.chess_leave_game(uuid) to authenticated;
 grant execute on function public.chess_submit_move(uuid,text,text,text,text) to authenticated;
+
+
+-- ------------------------------------------------------------
+-- Freundschaften und direkte 1-gegen-1-Herausforderungen
+-- Dieses Zusatzschema ist idempotent und kann zusammen mit dem Setup laufen.
+-- ------------------------------------------------------------
+create table if not exists public.chess_friend_requests (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted','declined')),
+  created_at timestamptz not null default now(),
+  check (sender_id <> recipient_id)
+);
+create unique index if not exists chess_friend_pending_unique
+  on public.chess_friend_requests(sender_id,recipient_id) where status='pending';
+create table if not exists public.chess_friendships (
+  user_low uuid not null references auth.users(id) on delete cascade,
+  user_high uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(user_low,user_high), check(user_low < user_high)
+);
+create table if not exists public.chess_friend_challenges (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  time_control text not null check(time_control in ('180,2','300,0','600,0','900,10','1800,0')),
+  status text not null default 'pending' check(status in ('pending','accepted','declined')),
+  game_id uuid references public.chess_games(id) on delete set null,
+  created_at timestamptz not null default now(),
+  check(sender_id <> recipient_id)
+);
+alter table public.chess_friend_requests enable row level security;
+alter table public.chess_friendships enable row level security;
+alter table public.chess_friend_challenges enable row level security;
+
+create or replace function public.chess_friend_request(p_username text)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_target uuid; v_low uuid; v_high uuid;
+begin
+ if v_uid is null then raise exception 'Bitte anmelden.'; end if;
+ select id into v_target from public.profiles where name_lower=lower(trim(p_username));
+ if v_target is null then raise exception 'Spielername nicht gefunden.'; end if;
+ if v_target=v_uid then raise exception 'Du kannst dich nicht selbst hinzufügen.'; end if;
+ v_low:=least(v_uid,v_target); v_high:=greatest(v_uid,v_target);
+ if exists(select 1 from public.chess_friendships where user_low=v_low and user_high=v_high) then raise exception 'Ihr seid bereits befreundet.'; end if;
+ if exists(select 1 from public.chess_friend_requests where sender_id=v_target and recipient_id=v_uid and status='pending') then
+   update public.chess_friend_requests set status='accepted' where sender_id=v_target and recipient_id=v_uid and status='pending';
+   insert into public.chess_friendships(user_low,user_high) values(v_low,v_high) on conflict do nothing;
+   return true;
+ end if;
+ insert into public.chess_friend_requests(sender_id,recipient_id) values(v_uid,v_target) on conflict do nothing;
+ return true;
+end $$;
+
+create or replace function public.chess_friend_respond(p_request_id uuid,p_accept boolean)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare v_req public.chess_friend_requests%rowtype; v_low uuid; v_high uuid;
+begin
+ if auth.uid() is null then raise exception 'Bitte anmelden.'; end if;
+ select * into v_req from public.chess_friend_requests where id=p_request_id and recipient_id=auth.uid() and status='pending' for update;
+ if not found then raise exception 'Anfrage nicht gefunden.'; end if;
+ update public.chess_friend_requests set status=case when p_accept then 'accepted' else 'declined' end where id=p_request_id;
+ if p_accept then v_low:=least(v_req.sender_id,v_req.recipient_id);v_high:=greatest(v_req.sender_id,v_req.recipient_id);insert into public.chess_friendships(user_low,user_high) values(v_low,v_high) on conflict do nothing; end if;
+ return true;
+end $$;
+
+create or replace function public.chess_friends_data()
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_friends jsonb; v_requests jsonb; v_challenges jsonb;
+begin
+ if v_uid is null then raise exception 'Bitte anmelden.'; end if;
+ select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'name',p.name,'rating',p.rating) order by p.name),'[]'::jsonb) into v_friends
+ from public.chess_friendships f join public.profiles p on p.id=case when f.user_low=v_uid then f.user_high else f.user_low end
+ where f.user_low=v_uid or f.user_high=v_uid;
+ select coalesce(jsonb_agg(jsonb_build_object('request_id',r.id,'name',p.name,'rating',p.rating) order by r.created_at),'[]'::jsonb) into v_requests
+ from public.chess_friend_requests r join public.profiles p on p.id=r.sender_id where r.recipient_id=v_uid and r.status='pending';
+ select coalesce(jsonb_agg(jsonb_build_object('challenge_id',c.id,'name',p.name,'time_control',c.time_control) order by c.created_at),'[]'::jsonb) into v_challenges
+ from public.chess_friend_challenges c join public.profiles p on p.id=c.sender_id where c.recipient_id=v_uid and c.status='pending';
+ return jsonb_build_object('friends',v_friends,'incoming_requests',v_requests,'incoming_challenges',v_challenges);
+end $$;
+
+create or replace function public.chess_friend_challenge(p_friend_id uuid,p_time_control text)
+returns uuid language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_low uuid; v_high uuid; v_id uuid;
+begin
+ if v_uid is null then raise exception 'Bitte anmelden.'; end if;
+ if p_time_control not in ('180,2','300,0','600,0','900,10','1800,0') then raise exception 'Ungültige Bedenkzeit.'; end if;
+ v_low:=least(v_uid,p_friend_id);v_high:=greatest(v_uid,p_friend_id);
+ if not exists(select 1 from public.chess_friendships where user_low=v_low and user_high=v_high) then raise exception 'Ihr seid noch nicht befreundet.'; end if;
+ if exists(select 1 from public.chess_friend_challenges where sender_id=v_uid and recipient_id=p_friend_id and status='pending') then raise exception 'Du hast dieser Person bereits eine Herausforderung gesendet.'; end if;
+ insert into public.chess_friend_challenges(sender_id,recipient_id,time_control) values(v_uid,p_friend_id,p_time_control) returning id into v_id;
+ return v_id;
+end $$;
+
+create or replace function public.chess_friend_answer_challenge(p_challenge_id uuid,p_accept boolean)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_ch public.chess_friend_challenges%rowtype; v_game uuid; v_white uuid;
+begin
+ if v_uid is null then raise exception 'Bitte anmelden.'; end if;
+ select * into v_ch from public.chess_friend_challenges where id=p_challenge_id and recipient_id=v_uid and status='pending' for update;
+ if not found then raise exception 'Herausforderung nicht gefunden.'; end if;
+ if not p_accept then update public.chess_friend_challenges set status='declined' where id=p_challenge_id; return jsonb_build_object('status','declined'); end if;
+ v_game:=gen_random_uuid(); v_white:=case when random()<0.5 then v_uid else v_ch.sender_id end;
+ insert into public.chess_games(id,white_id,black_id,time_control) values(v_game,v_white,case when v_white=v_uid then v_ch.sender_id else v_uid end,v_ch.time_control);
+ update public.chess_friend_challenges set status='accepted',game_id=v_game where id=p_challenge_id;
+ return public.chess_match_payload(v_uid,v_game);
+end $$;
+
+-- Absender kann den Status der Herausforderung prüfen, Empfänger kann sie annehmen.
+create or replace function public.chess_friend_outgoing_status()
+returns jsonb language sql security definer set search_path=public as $$
+ select coalesce(jsonb_agg(jsonb_build_object(
+   'id',c.id,'status',c.status,'friend_id',c.recipient_id,
+   'match',case when c.status='accepted' and c.game_id is not null then public.chess_match_payload(auth.uid(),c.game_id) else null end
+ ) order by c.created_at desc),'[]'::jsonb)
+ from public.chess_friend_challenges c
+ where c.sender_id=auth.uid() and c.created_at > now()-interval '2 hours';
+$$;
+
+grant execute on function public.chess_friend_request(text) to authenticated;
+grant execute on function public.chess_friend_respond(uuid,boolean) to authenticated;
+grant execute on function public.chess_friends_data() to authenticated;
+grant execute on function public.chess_friend_challenge(uuid,text) to authenticated;
+grant execute on function public.chess_friend_answer_challenge(uuid,boolean) to authenticated;
+grant execute on function public.chess_friend_outgoing_status() to authenticated;
+revoke all on function public.chess_friend_request(text) from public,anon;
+revoke all on function public.chess_friend_respond(uuid,boolean) from public,anon;
+revoke all on function public.chess_friends_data() from public,anon;
+revoke all on function public.chess_friend_challenge(uuid,text) from public,anon;
+revoke all on function public.chess_friend_answer_challenge(uuid,boolean) from public,anon;
+revoke all on function public.chess_friend_outgoing_status() from public,anon;

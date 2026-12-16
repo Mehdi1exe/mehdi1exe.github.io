@@ -1,7 +1,7 @@
-# chess.de – Version 9
+# chess.de – Version 10
 
 Eine browserbasierte Schachplattform mit 12 Computergegnern, Partienanalyse,
-Spielerkonten und optionaler automatischer Online-Gegnersuche.
+Spielerkonten, Freundesliste mit Anfragen und direkten 1-gegen-1-Herausforderungen sowie automatischer Online-Gegnersuche.
 
 ## Schnellstart mit GitHub Pages
 

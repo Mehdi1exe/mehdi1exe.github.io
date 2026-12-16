@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a1d">
   <meta name="description" content="chess.de – Spiele Schach gegen Bots oder finde automatisch einen Online-Gegner.">
   <title>chess.de – Schach spielen</title>
-  <link rel="stylesheet" href="style.css?v=9.2">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div id="intro" aria-hidden="true">
@@ -189,6 +189,26 @@
               <p id="net" class="muted" role="status"></p>
             </div>
           </details>
+          <details id="friendsBox" class="friends-box" open>
+            <summary>Freunde &amp; Herausforderungen</summary>
+            <div class="friend-controls">
+              <label class="field-label">Freund über Spielernamen hinzufügen
+                <span class="friend-add-row"><input id="friendName" maxlength="20" autocomplete="off" placeholder="Spielername"><button id="addFriend" type="button" class="button-secondary">Hinzufügen</button></span>
+              </label>
+              <p id="friendStatus" class="muted" role="status" aria-live="polite">Melde dich an, um Freunde hinzuzufügen.</p>
+              <div><strong class="friend-subtitle">Freundschaftsanfragen</strong><div id="friendRequests" class="friend-list"></div></div>
+              <div><strong class="friend-subtitle">Deine Freunde</strong><div id="friendList" class="friend-list"></div></div>
+              <label class="field-label">Bedenkzeit für Herausforderung
+                <select id="friendTc">
+                  <option value="180,2">3+2 Blitz</option><option value="300,0" selected>5+0 Blitz</option>
+                  <option value="600,0">10+0 Rapid</option><option value="900,10">15+10 Rapid</option>
+                  <option value="1800,0">30+0 Klassisch</option>
+                </select>
+              </label>
+              <button id="challengeFriend" type="button" class="button-primary button-wide" disabled>Ausgewählten Freund herausfordern</button>
+              <div><strong class="friend-subtitle">Eingehende Herausforderungen</strong><div id="friendChallenges" class="friend-list"></div></div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -240,7 +260,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>chess.de · Version 9</span>
+    <span>chess.de · Version 10</span>
     <span>Spielen. Lernen. Besser werden.</span>
   </footer>
 
@@ -287,7 +307,7 @@
 
   <script>
     setTimeout(function () {
-      if (window.__APP !== 9) {
+      if (window.__APP !== 10) {
         const box = document.getElementById('stale');
         if (box) {
           box.hidden = false;
@@ -318,8 +338,8 @@
     }, true);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="config.js?v=9.2"></script>
+  <script src="config.js?v=10"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script type="module" src="app.js?v=9.2"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>

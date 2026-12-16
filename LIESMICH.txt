@@ -1,4 +1,4 @@
-chess.de – Version 9
+chess.de – Version 10
 ====================
 
 Was ist neu?
@@ -9,12 +9,13 @@ Was ist neu?
 - Überarbeitete Kontoansicht mit Passwort-Wiederholung.
 - Partienanalyse mit Bewertungsverlauf und Zugklassifizierung.
 - Private Freundesräume per Raumcode (PeerJS).
+- Freundschaftsanfragen, Freundesliste und direkte 1-gegen-1-Herausforderungen mit wählbarer Bedenkzeit.
 - Automatische Online-Gegnersuche über Supabase mit ähnlicher Wertung und gleicher Bedenkzeit.
 - Supabase-RPCs speichern Ergebnisse und Online-Züge mit Zugriffskontrolle.
 
 WICHTIG: So veröffentlichst du die neue Version
 ------------------------------------------------
-1. Öffne dein Repository: https://github.com/bulanikmehdi-sudo/chessboard
+1. Öffne dein Repository: https://github.com/Mehdi1exe/mehdi1exe.github.io
 2. Lade die Dateien aus dieser ZIP in die oberste Ebene des Repositories:
    index.html, style.css, app.js, config.js, chessboard.js,
    stockfish-worker.js und fallback-engine.js.
@@ -34,7 +35,7 @@ Für echte Konten auf mehreren Geräten und automatische Online-Gegnersuche brau
 4. Öffne Authentication > Providers > Email und aktiviere E-Mail-Anmeldungen.
 5. Aktiviere die Bestätigung von E-Mail-Adressen. Öffne Authentication > Email Templates > Confirm signup und verwende im Nachrichtentext den Platzhalter <code>{{ .Token }}</code>, damit Supabase einen Zahlencode statt nur eines Bestätigungslinks versendet.
 6. Unter Authentication > URL Configuration trägst du deine Website-Adresse als Site URL ein:
-   https://bulanikmehdi-sudo.github.io/chessboard/
+   https://mehdi1exe.github.io/
    Füge dieselbe Adresse auch zu den erlaubten Redirect URLs hinzu.
 7. Öffne Project Settings > API. Kopiere die Project URL und den anon/public Key.
 8. Trage beide Werte in config.js ein:
@@ -42,6 +43,7 @@ Für echte Konten auf mehreren Geräten und automatische Online-Gegnersuche brau
    SUPABASE_ANON_KEY: 'DEIN_PUBLIC_ANON_KEY'
 9. Lade config.js erneut in das Repository hoch und aktualisiere die Website mit Strg+F5.
 10. Teste Registrierung, E-Mail-Code, Abmeldung, erneute Anmeldung und anschließend die automatische Gegnersuche mit zwei verschiedenen Konten.
+11. Führe nach einem Update auch das aktualisierte supabase-setup.sql erneut vollständig aus, damit Freundeslisten und Herausforderungen angelegt werden.
 
 E-Mail-Zustellung
 -----------------

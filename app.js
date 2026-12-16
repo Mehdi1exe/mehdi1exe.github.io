@@ -41,7 +41,7 @@ const BOTS = [
 ];
 const BOT_R = BOTS.map(b => b.rating);
 const $ = id => document.getElementById(id);
-window.__APP = 9;
+window.__APP = 10;
 if ($('stale')) $('stale').hidden = true;
 if (!$('clkTop')) {
   document.body.prepend(Object.assign(document.createElement('p'), { textContent: 'Deine index.html ist veraltet. Lade alle Dateien aus der ZIP neu hoch und drücke Strg+F5.', style: 'background:#c0392b;color:#fff;padding:1rem;margin:0' }));
@@ -425,7 +425,7 @@ function renderAuth() {
     s.textContent = `${account.name} · ${account.rating} Elo`;
     box.append(s, btn('Abmelden', async () => {
       await api('logout', {}).catch(() => {});
-      account = null; renderAuth(); updatePlayerCards();
+      account = null; renderAuth(); updatePlayerCards(); startFriendRefresh();
       toast('Du wurdest abgemeldet.');
     }));
   } else {
@@ -482,7 +482,7 @@ $('af').onsubmit = async e => {
       return;
     }
     account = r; $('pw').value = ''; $('pw2').value = ''; $('cd').value = '';
-    codeStep(false); $('dlg').close(); renderAuth(); toast('Anmeldung erfolgreich.');
+    codeStep(false); $('dlg').close(); renderAuth(); startFriendRefresh(); toast('Anmeldung erfolgreich.');
   } catch (m) {
     $('aerr').textContent = typeof m === 'string' ? m : 'Das hat nicht geklappt. Bitte versuche es erneut.';
   }
@@ -499,7 +499,7 @@ $('cancel').onclick = () => { codeStep(false); $('dlg').close(); };
     : mode === 'server' ? 'Dein Konto wird auf dem Server gespeichert.'
     : 'Testmodus: Das Konto wird nur in diesem Browser gespeichert. Für geräteübergreifende Konten richte Supabase ein.';
   $('amode').dataset.t = $('amode').textContent;
-  account = await api('me').catch(() => null); renderAuth();
+  account = await api('me').catch(() => null); renderAuth(); if (typeof startFriendRefresh === 'function') startFriendRefresh();
 })();
 
 /* ---------- Online gegen Freunde (WebRTC über PeerJS, kein eigener Server nötig) ---------- */
@@ -781,6 +781,83 @@ async function cancelMatchmaking() {
 }
 $('matchmake').onclick = beginMatchmaking;
 $('cancelMatch').onclick = cancelMatchmaking;
+
+/* ---------- Freundesliste und 1-gegen-1-Herausforderungen ---------- */
+let friendRefreshTimer = null, selectedFriendId = null, friendBusy = false;
+const handledFriendChallenges = new Set();
+const friendRpc = async (name, args = {}) => {
+  if (!sb) throw new Error('Freundesfunktionen benötigen Supabase.');
+  const { data, error } = await sb.rpc(name, args);
+  if (error) throw new Error(error.message || 'Datenbankfehler.');
+  return data;
+};
+function friendButton(label, action, className = 'button-secondary') {
+  const b = document.createElement('button'); b.type = 'button'; b.className = className; b.textContent = label; b.addEventListener('click', action); return b;
+}
+function friendRow(parent, label, detail, actions = []) {
+  const row = document.createElement('div'); row.className = 'friend-row';
+  const text = document.createElement('span'); text.textContent = label;
+  if (detail) { const small = document.createElement('small'); small.textContent = ' · ' + detail; text.append(small); }
+  row.append(text); const right = document.createElement('span'); right.style.display = 'flex'; right.style.gap = '.3rem';
+  actions.forEach(a => right.append(friendButton(a.label, a.run, a.primary ? 'button-primary' : 'button-secondary')));
+  row.append(right); parent.append(row);
+}
+async function refreshFriends() {
+  if (!sb || !account || friendBusy) return;
+  friendBusy = true;
+  try {
+    const data = await friendRpc('chess_friends_data');
+    const outgoing = await friendRpc('chess_friend_outgoing_status').catch(() => []);
+    for (const item of (outgoing || [])) {
+      if (item.status === 'accepted' && item.match && !handledFriendChallenges.has(item.id) && !online) {
+        handledFriendChallenges.add(item.id);
+        try { await connectMatchedGame(item.match); $('friendStatus').textContent = 'Deine Herausforderung wurde angenommen. Die Partie startet!'; }
+        catch (e) { handledFriendChallenges.delete(item.id); $('friendStatus').textContent = e.message; }
+      } else if (item.status === 'declined' && !handledFriendChallenges.has(item.id)) {
+        handledFriendChallenges.add(item.id); $('friendStatus').textContent = 'Eine Herausforderung wurde abgelehnt.';
+      }
+    }
+    const list = $('friendList'), requests = $('friendRequests'), challenges = $('friendChallenges');
+    list.replaceChildren(); requests.replaceChildren(); challenges.replaceChildren();
+    const friends = data?.friends || [];
+    if (!friends.length) list.append(Object.assign(document.createElement('p'), { className:'friend-empty', textContent:'Noch keine Freunde. Suche oben nach einem Spielernamen.' }));
+    friends.forEach(fr => {
+      const chosen = selectedFriendId === fr.id;
+      friendRow(list, (chosen ? '✓ ' : '') + fr.name, `${Number(fr.rating || 1200)} Elo`, [{label:chosen?'Ausgewählt':'Auswählen', primary:chosen, run:()=>{selectedFriendId=fr.id;$('challengeFriend').disabled=false;refreshFriends();}}]);
+    });
+    if (!selectedFriendId || !friends.some(x=>x.id===selectedFriendId)) { selectedFriendId = friends[0]?.id || null; $('challengeFriend').disabled = !selectedFriendId; }
+    (data?.incoming_requests || []).forEach(req => friendRow(requests, req.name, `${req.rating || 1200} Elo`, [
+      {label:'Annehmen',primary:true,run:async()=>{try{await friendRpc('chess_friend_respond',{p_request_id:req.request_id,p_accept:true});await refreshFriends();}catch(e){$('friendStatus').textContent=e.message;}}},
+      {label:'Ablehnen',run:async()=>{try{await friendRpc('chess_friend_respond',{p_request_id:req.request_id,p_accept:false});await refreshFriends();}catch(e){$('friendStatus').textContent=e.message;}}}
+    ]));
+    if (!requests.children.length) requests.append(Object.assign(document.createElement('p'),{className:'friend-empty',textContent:'Keine offenen Anfragen.'}));
+    (data?.incoming_challenges || []).forEach(ch => friendRow(challenges, ch.name, ch.time_control, [
+      {label:'Annehmen',primary:true,run:async()=>{try{const m=await friendRpc('chess_friend_answer_challenge',{p_challenge_id:ch.challenge_id,p_accept:true});await connectMatchedGame(m);$('friendStatus').textContent='Partie mit '+ch.name+' gestartet.';await refreshFriends();}catch(e){$('friendStatus').textContent=e.message;}}},
+      {label:'Ablehnen',run:async()=>{try{await friendRpc('chess_friend_answer_challenge',{p_challenge_id:ch.challenge_id,p_accept:false});await refreshFriends();}catch(e){$('friendStatus').textContent=e.message;}}}
+    ]));
+    if (!challenges.children.length) challenges.append(Object.assign(document.createElement('p'),{className:'friend-empty',textContent:'Keine offenen Herausforderungen.'}));
+    $('friendStatus').textContent = 'Freunde: '+friends.length+' · Anfragen: '+(data?.incoming_requests||[]).length;
+  } catch (e) { $('friendStatus').textContent = e.message; }
+  finally { friendBusy = false; }
+}
+$('addFriend').onclick = async () => {
+  if (!account) { $('friendStatus').textContent='Bitte melde dich zuerst an.'; showDlg('login'); return; }
+  const name=$('friendName').value.trim(); if (!name) { $('friendStatus').textContent='Gib einen Spielernamen ein.'; return; }
+  try { await friendRpc('chess_friend_request',{p_username:name}); $('friendName').value=''; $('friendStatus').textContent='Freundschaftsanfrage gesendet.'; await refreshFriends(); }
+  catch(e){$('friendStatus').textContent=e.message;}
+};
+$('challengeFriend').onclick = async () => {
+  if (!account) { showDlg('login'); return; }
+  if (!selectedFriendId) { $('friendStatus').textContent='Wähle zuerst einen Freund aus.'; return; }
+  try { await friendRpc('chess_friend_challenge',{p_friend_id:selectedFriendId,p_time_control:$('friendTc').value}); $('friendStatus').textContent='Herausforderung gesendet. Warte auf die Annahme.'; }
+  catch(e){$('friendStatus').textContent=e.message;}
+};
+function startFriendRefresh() {
+  if (friendRefreshTimer) clearInterval(friendRefreshTimer);
+  if (sb && account) { refreshFriends(); friendRefreshTimer=setInterval(refreshFriends,6000); }
+  else { $('friendStatus').textContent='Melde dich an, um Freunde hinzuzufügen.'; $('challengeFriend').disabled=true; $('friendList').replaceChildren(); $('friendRequests').replaceChildren(); $('friendChallenges').replaceChildren(); }
+}
+startFriendRefresh();
 
 /* ---------- Schachuhr ---------- */
 const fmt = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
