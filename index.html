@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a1d">
+  <meta name="description" content="chess.de – Spiele Schach gegen Bots oder finde automatisch einen Online-Gegner.">
+  <title>chess.de – Schach spielen</title>
+  <link rel="stylesheet" href="style.css?v=9.2">
+</head>
+<body>
+  <div id="intro" aria-hidden="true">
+    <div class="intro-box">
+      <div class="intro-title"><span>c</span><span>h</span><span>e</span><span>s</span><span>s</span><span class="dot">.</span><span>d</span><span>e</span></div>
+      <div class="intro-strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <div id="stale" class="notice notice-error" hidden>
+    Die App konnte nicht vollständig geladen werden. Aktualisiere die Seite und prüfe deine Internetverbindung.
+  </div>
+
+  <header class="sitebar">
+    <a class="brand" href="./" aria-label="chess.de Startseite">
+      <span class="brand-mark">♞</span>
+      <span>chess<span class="brand-dot">.</span>de</span>
+    </a>
+    <nav class="main-nav" aria-label="Hauptnavigation">
+      <a class="nav-link active" href="#play">Spielen</a>
+      <a class="nav-link" href="#analysis">Analyse</a>
+      <a class="nav-link" href="#community">Online</a>
+    </nav>
+    <div class="site-actions">
+      <button id="theme" class="icon-button" type="button" title="Design wechseln" aria-label="Design wechseln">◐</button>
+      <div id="auth" class="auth-actions">
+        <button type="button" data-auth="login">Anmelden</button>
+        <button type="button" class="button-primary" data-auth="register">Konto erstellen</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell" id="play">
+    <section class="play-column" aria-label="Schachbrett und Partie">
+      <div class="board-card">
+        <div class="player-strip player-top">
+          <div class="player-avatar" id="topAvatar">♟</div>
+          <div class="player-identity">
+            <strong id="topPlayer">Mia</strong>
+            <span id="topRating">1.000 Elo · Computer</span>
+          </div>
+          <span class="player-tag" id="topTag">BOT</span>
+          <div class="clk" id="clkTop"><span class="who"></span><span class="t"></span></div>
+        </div>
+
+        <div class="board-row">
+          <div id="bar" class="evaluation-bar" role="img" aria-label="Stellungsbewertung">
+            <i id="fill"></i>
+            <span class="eval-center">0</span>
+          </div>
+          <div id="board" class="chessboard-host" aria-label="Schachbrett"></div>
+        </div>
+
+        <div class="player-strip player-bottom">
+          <div class="player-avatar self-avatar" id="bottomAvatar">♔</div>
+          <div class="player-identity">
+            <strong id="bottomPlayer">Du</strong>
+            <span id="bottomRating">Gast · nicht angemeldet</span>
+          </div>
+          <span class="player-tag self-tag">DU</span>
+          <div class="clk" id="clkBot"><span class="who"></span><span class="t"></span></div>
+        </div>
+      </div>
+
+      <div class="game-feedback">
+        <div class="status-wrap">
+          <span class="live-dot" id="statusDot"></span>
+          <p id="status" role="status" aria-live="polite">Bereit zum Spielen.</p>
+        </div>
+        <p class="eval-line">Bewertung <strong id="evalTxt">0,0</strong><span>aus Sicht von Weiß</span></p>
+      </div>
+
+      <div class="board-toolbar">
+        <button id="flip" type="button" class="tool-button"><span>↻</span> Brett drehen</button>
+        <button id="undo" type="button" class="tool-button"><span>↶</span> Zurück</button>
+        <button id="hint" type="button" class="tool-button"><span>✦</span> Tipp</button>
+        <button id="analyse" type="button" class="tool-button"><span>⌁</span> Analysieren</button>
+      </div>
+      <p id="engine" class="engine-note">Schach-Engine wird geladen …</p>
+
+      <section id="analysis" class="analysis-card" hidden>
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">NACH DER PARTIE</span>
+            <h2>Partieanalyse</h2>
+          </div>
+          <span class="analysis-chip">ENGINE-ANALYSE</span>
+        </div>
+        <p id="anaInfo" class="muted"></p>
+        <svg id="graph" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Bewertungsverlauf der Partie"></svg>
+        <ul id="anaList"></ul>
+      </section>
+    </section>
+
+    <aside class="control-column" aria-label="Spielsteuerung">
+      <section class="control-card">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">DEIN NÄCHSTER ZUG</span>
+            <h1>Schach spielen</h1>
+          </div>
+          <span class="heading-piece">♟</span>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Spielmodus">
+          <button id="botMode" type="button" class="mode-tab active" role="tab" aria-selected="true">Gegen Bot</button>
+          <button id="onlineMode" type="button" class="mode-tab" role="tab" aria-selected="false">Online</button>
+        </div>
+
+        <div id="botPanel" class="mode-panel">
+          <label class="field-label">Gegner auswählen
+            <select id="bot"></select>
+          </label>
+          <div class="bot-card">
+            <div class="bot-avatar" id="botAvatar">♟</div>
+            <div class="bot-details">
+              <strong id="botName">Mia</strong>
+              <span id="botInfo" class="muted"></span>
+            </div>
+            <span class="elo-pill" id="botElo">1.000</span>
+          </div>
+          <label class="field-label">Du spielst
+            <select id="side">
+              <option value="w">Weiß</option>
+              <option value="b">Schwarz</option>
+            </select>
+          </label>
+          <label class="field-label">Bedenkzeit
+            <select id="tc">
+              <option value="0,0">Ohne Uhr</option>
+              <optgroup label="Bullet">
+                <option value="60,0">1+0 Bullet</option>
+                <option value="120,1">2+1 Bullet</option>
+              </optgroup>
+              <optgroup label="Blitz">
+                <option value="180,2">3+2 Blitz</option>
+                <option value="300,0">5+0 Blitz</option>
+              </optgroup>
+              <optgroup label="Rapid">
+                <option value="600,0">10+0 Rapid</option>
+                <option value="900,10">15+10 Rapid</option>
+              </optgroup>
+              <optgroup label="Klassisch">
+                <option value="1800,0">30+0 Klassisch</option>
+              </optgroup>
+            </select>
+          </label>
+          <button id="new" type="button" class="button-primary button-wide"><span>＋</span> Neue Partie</button>
+        </div>
+
+        <div id="onlinePanel" class="mode-panel" hidden>
+          <div class="online-intro">
+            <div class="online-icon">◎</div>
+            <div>
+              <strong>Finde einen Gegner</strong>
+              <p class="muted">Wir suchen automatisch jemanden mit ähnlicher Wertung und derselben Bedenkzeit.</p>
+            </div>
+          </div>
+          <label class="field-label">Bedenkzeit
+            <select id="onlineTc">
+              <option value="180,2">3+2 Blitz</option>
+              <option value="300,0" selected>5+0 Blitz</option>
+              <option value="600,0">10+0 Rapid</option>
+              <option value="900,10">15+10 Rapid</option>
+            </select>
+          </label>
+          <button id="matchmake" type="button" class="button-primary button-wide"><span>⌕</span> Gegner suchen</button>
+          <button id="cancelMatch" type="button" class="button-secondary button-wide" hidden>Suche abbrechen</button>
+          <p id="mmStatus" class="queue-status" role="status" aria-live="polite">Melde dich an und starte die Suche.</p>
+          <div class="divider-label"><span>ODER SPIELE MIT FREUNDEN</span></div>
+          <details id="friend">
+            <summary>Privaten Raum erstellen oder beitreten</summary>
+            <div class="friend-controls">
+              <button id="host" type="button" class="button-secondary button-wide">Raum erstellen</button>
+              <p id="code" class="room-code"></p>
+              <label class="field-label">Raumcode
+                <input id="join" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="6-stelliger Code">
+              </label>
+              <button id="joinBtn" type="button" class="button-secondary button-wide">Raum beitreten</button>
+              <p id="net" class="muted" role="status"></p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="control-card move-card">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">DIE PARTIE</span>
+            <h2>Zugliste</h2>
+          </div>
+          <span class="move-count" id="moveCount">0 Züge</span>
+        </div>
+        <ol id="moves" aria-label="Zugliste"></ol>
+      </section>
+
+      <section class="control-card profile-card" id="community">
+        <div class="section-title-row">
+          <div>
+            <span class="eyebrow">DEIN FORTSCHRITT</span>
+            <h2>Spielerprofil</h2>
+          </div>
+          <span class="profile-icon">♙</span>
+        </div>
+        <div class="profile-summary">
+          <div class="profile-rating"><strong id="profileElo">1200</strong><span>ELO</span></div>
+          <div class="profile-stats">
+            <span><b id="profileWins">0</b> Siege</span>
+            <span><b id="profileDraws">0</b> Remis</span>
+            <span><b id="profileLosses">0</b> Niederlagen</span>
+          </div>
+        </div>
+        <p id="profileLine" class="muted">Melde dich an, damit deine Wertung gespeichert wird.</p>
+      </section>
+
+      <details id="lookbox" class="control-card settings-card">
+        <summary>Darstellung anpassen</summary>
+        <div class="settings-content">
+          <label class="field-label">Brettdesign
+            <select id="look">
+              <option value="schiefer">Schiefer</option>
+              <option value="gruen">Turniergrün</option>
+              <option value="holz">Holz</option>
+              <option value="nacht">Nacht</option>
+            </select>
+          </label>
+          <label class="field-label">Figurengröße <input id="psize" type="range" min="60" max="100" value="88"></label>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span>chess.de · Version 9</span>
+    <span>Spielen. Lernen. Besser werden.</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="dlg" class="auth-dialog">
+    <form id="af">
+      <button id="cancel" class="dialog-close" type="button" aria-label="Schließen">×</button>
+      <div class="dialog-brand">♞</div>
+      <span class="eyebrow">WILLKOMMEN BEI CHESS.DE</span>
+      <h2 id="dt">Anmelden</h2>
+      <p class="muted dialog-copy">Dein Schachprofil, deine Partien und dein Fortschritt – an einem Ort.</p>
+      <label id="lEmail" class="field-label" hidden>E-Mail-Adresse
+        <input id="em" type="email" autocomplete="email" placeholder="name@example.com">
+      </label>
+      <label id="lUn" class="field-label">Benutzername
+        <input id="un" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="DeinSpielname">
+      </label>
+      <label id="lPw" class="field-label">Passwort
+        <span class="password-wrap">
+          <input id="pw" type="password" autocomplete="current-password" required minlength="8" placeholder="Mindestens 8 Zeichen">
+          <button class="password-toggle" type="button" data-toggle-password="pw" aria-label="Passwort anzeigen" aria-pressed="false">👁</button>
+        </span>
+      </label>
+      <label id="lPw2" class="field-label" hidden>Passwort wiederholen
+        <span class="password-wrap">
+          <input id="pw2" type="password" autocomplete="new-password" minlength="8" placeholder="Passwort erneut eingeben">
+          <button class="password-toggle" type="button" data-toggle-password="pw2" aria-label="Passwort anzeigen" aria-pressed="false">👁</button>
+        </span>
+      </label>
+      <label id="lCode" class="field-label" hidden>Bestätigungscode aus deiner E-Mail
+        <input id="cd" inputmode="numeric" maxlength="10" autocomplete="one-time-code" placeholder="E-Mail-Code">
+      </label>
+      <p id="amode" class="dialog-note muted"></p>
+      <p id="aerr" class="form-error" role="alert"></p>
+      <div class="dialog-buttons">
+        <button id="login" type="submit" value="login" class="button-primary">Anmelden</button>
+        <button id="register" type="submit" value="register" class="button-primary">Konto erstellen</button>
+        <button id="verify" type="submit" value="verify" class="button-primary" hidden>Code bestätigen</button>
+      </div>
+      <p class="dialog-switch" id="authSwitch">Noch kein Konto? <button type="button" data-auth="register">Jetzt registrieren</button></p>
+    </form>
+  </dialog>
+
+  <script>
+    setTimeout(function () {
+      if (window.__APP !== 9) {
+        const box = document.getElementById('stale');
+        if (box) {
+          box.hidden = false;
+          if (!box.textContent.trim()) box.textContent = 'Die App konnte nicht geladen werden. Prüfe, ob alle Dateien aus Version 9 im Repository liegen.';
+        }
+      }
+    }, 7000);
+    document.getElementById('intro')?.addEventListener('animationend', function (e) {
+      if (e.animationName === 'introOut') this.remove();
+    });
+    document.querySelectorAll('[data-auth]').forEach(btn => btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('chess-auth-open', { detail: btn.dataset.auth }));
+    }));
+    // Passwort-Auge unabhängig vom App-Modul aktivieren.
+    document.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-toggle-password]');
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const input = document.getElementById(button.dataset.togglePassword);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? '🙈' : '👁';
+      button.setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort anzeigen');
+      button.setAttribute('aria-pressed', String(show));
+      input.focus();
+    }, true);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js?v=9.2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="app.js?v=9.2"></script>
+</body>
+</html>
