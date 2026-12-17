@@ -1,4 +1,4 @@
-# chess.de – Version 10.1
+# chess.de – Version 10.2
 
 Eine browserbasierte Schachplattform mit 12 Computergegnern, Partienanalyse,
 Spielerkonten, Freundesliste mit Anfragen und direkten 1-gegen-1-Herausforderungen sowie automatischer Online-Gegnersuche.
@@ -17,4 +17,4 @@ Supabase nötig. Lies dazu **LIESMICH.txt** und führe **supabase-setup.sql** au
 die öffentliche Supabase-URL und den öffentlichen anon/publishable Key ein –
 niemals den `service_role`- oder einen anderen geheimen Schlüssel.
 
-Version 10.1: Während einer Partie werden Navigation und Seitenleisten ausgeblendet. Im Spiel bleiben Brett drehen, Aufgeben und Remis anbieten sichtbar. Mobile Ziehbewegungen wurden verkleinert und die Touch-Bedienung angepasst. Für Online-Remisangebote und Aufgeben bitte das aktualisierte supabase-setup.sql im Supabase SQL Editor ausführen.
+Version 10.2: Während einer Partie werden Navigation und Seitenleisten ausgeblendet. Im Spiel bleiben Brett drehen, Aufgeben und Remis anbieten sichtbar. Mobile Ziehbewegungen wurden verkleinert und die Touch-Bedienung angepasst. Für Online-Remisangebote und Aufgeben bitte das aktualisierte supabase-setup.sql im Supabase SQL Editor ausführen.

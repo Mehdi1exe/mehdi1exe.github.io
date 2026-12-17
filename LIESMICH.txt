@@ -1,4 +1,4 @@
-chess.de – Version 10.1
+chess.de – Version 10.2
 ====================
 
 Was ist neu?
@@ -22,7 +22,7 @@ WICHTIG: So veröffentlichst du die neue Version
 3. Überschreibe die alten Dateien. Alte Dateien, die nicht mehr benötigt werden, kannst du entfernen.
 4. Öffne Settings > Pages und prüfe, ob Branch "main" und Ordner "/ (root)" gewählt sind.
 5. Warte, bis GitHub Pages die neue Version veröffentlicht hat, dann öffne die Website mit Strg+F5.
-6. Unten auf der Seite muss "Version 10.1" stehen.
+6. Unten auf der Seite muss "Version 10.2" stehen.
 
 Konten und automatische Online-Gegnersuche einrichten (Supabase)
 -----------------------------------------------------------------
@@ -81,4 +81,4 @@ Mit installiertem Node.js im Projektordner:
 Dann im Browser http://localhost:8000 öffnen.
 Dieser einfache Server speichert lokale Testkonten in data/db.json. Er ersetzt Supabase nicht und bietet keine automatische Online-Gegnersuche.
 
-Version 10.1: Während einer Partie werden Navigation und Seitenleisten ausgeblendet. Im Spiel bleiben Brett drehen, Aufgeben und Remis anbieten sichtbar. Mobile Ziehbewegungen wurden verkleinert und die Touch-Bedienung angepasst. Für Online-Remisangebote und Aufgeben bitte das aktualisierte supabase-setup.sql im Supabase SQL Editor ausführen.
+Version 10.2: Während einer Partie werden Navigation und Seitenleisten ausgeblendet. Im Spiel bleiben Brett drehen, Aufgeben und Remis anbieten sichtbar. Mobile Ziehbewegungen wurden verkleinert und die Touch-Bedienung angepasst. Für Online-Remisangebote und Aufgeben bitte das aktualisierte supabase-setup.sql im Supabase SQL Editor ausführen.
