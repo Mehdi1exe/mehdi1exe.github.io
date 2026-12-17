@@ -409,3 +409,32 @@ code{padding:.1rem .28rem;border-radius:4px;background:var(--panel-soft)}
 .friend-row span{min-width:0;overflow-wrap:anywhere}.friend-row small{color:var(--muted)}
 .friend-row button{padding:.35rem .55rem;font-size:.72rem;white-space:nowrap}
 .friend-empty{font-size:.76rem;color:var(--muted);margin:.2rem 0}.friend-online{color:#7fbf8b}
+
+/* Kompakter Spielmodus: während einer laufenden Partie steht das Brett im Mittelpunkt. */
+body.game-active .sitebar,
+body.game-active .control-column,
+body.game-active .site-footer,
+body.game-active .engine-note,
+body.game-active #analysis,
+body.game-active .eval-line,
+body.game-active .evaluation-bar { display:none !important; }
+body.game-active .app-shell { display:block; width:min(920px,100%); padding:1rem clamp(.55rem,2vw,1.5rem) 1.5rem; }
+body.game-active .play-column { width:100%; gap:.6rem; }
+body.game-active .board-card { padding:clamp(.4rem,1.2vw,.9rem); }
+body.game-active .board-toolbar { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; }
+body.game-active #undo, body.game-active #hint, body.game-active #analyse { display:none !important; }
+body.game-active #resign, body.game-active #drawOffer { display:flex !important; }
+.danger-action { border-color:color-mix(in srgb,var(--danger) 55%,var(--line)); color:var(--danger); }
+.draw-action { border-color:color-mix(in srgb,var(--accent) 55%,var(--line)); }
+#board, #board .chessboard, #board .board-squares { touch-action:none; overscroll-behavior:contain; }
+#board .square img.being-dragged { scale:1 !important; }
+@media(max-width:760px) {
+  body.game-active .app-shell { padding:.45rem .35rem 1rem; }
+  body.game-active .board-card { border-radius:12px; padding:.32rem; }
+  body.game-active .board-row { gap:0; }
+  body.game-active .player-strip { min-height:46px; padding:.2rem .25rem; }
+  body.game-active .player-avatar { width:32px;height:32px; }
+  body.game-active .clk { min-width:72px; padding:.3rem .42rem; font-size:1rem; }
+  body.game-active .board-toolbar { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; }
+  body.game-active .tool-button { padding:.58rem .25rem; font-size:.75rem; }
+}

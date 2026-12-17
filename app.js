@@ -135,11 +135,14 @@ async function go(fen, cmd, skill, onInfo) {
 const game = new Game();
 const board = new Chessboard('#board', {
   theme: { boardLightSquareColor: '#ebe7da', boardDarkSquareColor: '#6a8799' },
-  pieceAnimationDuration: 0.18
+  pieceAnimationDuration: 0.18,
+  styling: { draggedPieceScale: 1.0 },
+  pieceDragThreshold: 4,
+  pieceClickThreshold: 10
 }, game);
 
 let user = 'w', busy = false, over = false, gen = 0, arrow = null, reported = false, online = null, clk = null, flagged = null, analysing = false, anaRun = 0;
-let activeOpponentName = null, activeOpponentRating = null;
+let activeOpponentName = null, activeOpponentRating = null, agreedDraw = false, resignedByOpponent = false, resignedByMe = false, drawOfferHandled = false;
 const bot = () => BOTS[Number($('bot').value)] || BOTS[4];
 BOTS.forEach((b, i) => $('bot').add(new Option(b.n, i)));
 $('bot').value = 4;
@@ -180,6 +183,9 @@ function showEval(i, fen) {
 }
 
 function result() {
+  if (agreedDraw) return 'Remis vereinbart.';
+  if (resignedByMe) return 'Du hast aufgegeben. Die Partie ist verloren.';
+  if (resignedByOpponent) return 'Dein Gegner hat aufgegeben. Du gewinnst!';
   if (flagged) return flagged === user ? 'Zeit abgelaufen. Du verlierst.' : 'Zeit abgelaufen. Du gewinnst!';
   if (!game.isGameOver()) return '';
   if (game.isCheckmate()) return game.turn() === user ? `Schachmatt. ${online ? 'Dein Gegner' : bot().n} gewinnt.` : 'Schachmatt. Du gewinnst!';
@@ -192,6 +198,9 @@ function result() {
 function ui() {
   const t = result();
   over = !!t;
+  document.body.classList.toggle('game-active', !over && (!!online || game.history().length > 0));
+  $('resign').hidden = !(!over && (!!online || game.history().length > 0));
+  $('drawOffer').hidden = !(!over && (!!online || game.history().length > 0));
   if (over && clk?.active) { clk[clk.active] = left(clk.active); clk.active = null; }
   if (over && !reported) { reported = true; report(); }
   if (over && online?.gameId && !online.finished && sb) {
@@ -259,7 +268,7 @@ board.on('move', m => {
 function newGame() {
   if (online || matchPoll) leave();
   activeOpponentName = null; activeOpponentRating = null;
-  gen++; busy = false; reported = false;
+  gen++; busy = false; reported = false; agreedDraw = false; resignedByOpponent = false; resignedByMe = false; drawOfferHandled = false;
   if (pending > 0) send('stop');
   user = $('side').value;
   anaRun++; analysing = false; $('analysis').hidden = true; setClock($('tc').value);
@@ -300,6 +309,27 @@ function toast(message) {
 }
 window.addEventListener('chess-auth-open', e => showDlg(e.detail === 'register' ? 'register' : 'login'));
 $('flip').onclick = () => board.flip();
+$('resign').onclick = async () => {
+  if (over || !confirm('Möchtest du diese Partie wirklich aufgeben?')) return;
+  if (online) {
+    try { await online.conn.send({ type: 'resign' }); } catch {}
+  }
+  resignedByMe = true;
+  if (clk?.active) { clk[clk.active] = left(clk.active); clk.active = null; }
+  ui();
+};
+$('drawOffer').onclick = async () => {
+  if (over || drawOfferHandled) return;
+  if (!online) {
+    if (confirm('Gegen den Bot die Partie als Remis beenden?')) { agreedDraw = true; ui(); }
+    return;
+  }
+  try {
+    await online.conn.send({ type: 'draw-offer' });
+    $('status').textContent = 'Remisangebot gesendet. Warte auf die Antwort …';
+    drawOfferHandled = true;
+  } catch (e) { $('status').textContent = e?.message || 'Remisangebot konnte nicht gesendet werden.'; }
+};
 $('undo').onclick = () => {
   if (online || clk || busy || over || !game.history().length) return;
   gen++; clearArrow();
@@ -435,7 +465,7 @@ function renderAuth() {
 }
 async function report() {
   if (!account || online) return;
-  const res = flagged ? (flagged === user ? 'l' : 'w') : game.isCheckmate() ? (game.turn() === user ? 'l' : 'w') : 'd';
+  const res = (flagged || resignedByMe) ? 'l' : game.isCheckmate() ? (game.turn() === user ? 'l' : 'w') : 'd';
   try { account = await api('result', { bot: +$('bot').value, res }); renderAuth(); $('status').textContent += ` Neue Wertung: ${account.rating}.`; } catch {}
 }
 function codeStep(on) {
@@ -523,7 +553,7 @@ function startOnline(conn, color, opponent = {}) {
   clearTimeout(netTimer);
   activeOpponentName = opponent.name || null;
   activeOpponentRating = Number(opponent.rating) || null;
-  online = { conn, gameId: opponent.gameId || null }; gen++; busy = false; reported = false; user = color; $('side').value = color;
+  online = { conn, gameId: opponent.gameId || null }; gen++; busy = false; reported = false; agreedDraw = false; resignedByOpponent = false; resignedByMe = false; drawOfferHandled = false; user = color; $('side').value = color;
   board.fen(START); clearArrow(); orient(); showEval({ type: 'cp', v: 0, depth: 0 }, START);
   anaRun++; analysing = false; $('analysis').hidden = true;
   if (opponent.gameId) { setClock($('tc').value); if (clk) { clk.active = 'w'; clk.last = performance.now(); } }
@@ -534,6 +564,20 @@ function startOnline(conn, color, opponent = {}) {
   ui();
   conn.on('data', d => {
     if (d && typeof d.tc === 'string' && /^\d{1,4},\d{1,3}$/.test(d.tc)) { setClock(d.tc); if (clk) { clk.active = 'w'; clk.last = performance.now(); } if ([...$('tc').options].some(o => o.value === d.tc)) $('tc').value = d.tc; return; }
+    if (d?.type === 'draw-offer') {
+      if (drawOfferHandled || over) return;
+      drawOfferHandled = true;
+      const accept = confirm('Dein Gegner bietet Remis an. Möchtest du das Remis annehmen?');
+      Promise.resolve(conn.send({ type: 'draw-response', accept })).catch(() => {});
+      if (accept) { agreedDraw = true; ui(); } else $('status').textContent = 'Remisangebot abgelehnt.';
+      return;
+    }
+    if (d?.type === 'draw-response') {
+      if (d.accept) { agreedDraw = true; ui(); }
+      else $('status').textContent = 'Dein Gegner hat das Remisangebot abgelehnt.';
+      return;
+    }
+    if (d?.type === 'resign') { resignedByOpponent = true; ui(); return; }
     if (!d || game.turn() === user || game.isGameOver()) return;
     if (!game.moves({ verbose: true }).some(x => x.from === d.from && x.to === d.to)) return; // nur legale Züge
     board.move({ from: d.from, to: d.to }, true, undefined, null, false, d.promotion || undefined);
@@ -584,13 +628,7 @@ async function connectMatchedGame(match) {
       event: 'UPDATE', schema: 'public', table: 'chess_games',
       filter: 'id=eq.' + match.game_id
     }, payload => {
-      if (payload.new?.status === 'finished' && online?.gameId === match.game_id) {
-        online.finished = true;
-        over = true;
-        $('board').style.pointerEvents = 'none';
-        $('status').textContent = 'Die Online-Partie wurde beendet.';
-        net('Die Online-Partie wurde beendet.');
-      }
+      if (online?.gameId === match.game_id) syncGameState();
     });
   await new Promise(resolve => {
     const timeout = setTimeout(resolve, 9000);
@@ -600,20 +638,40 @@ async function connectMatchedGame(match) {
     });
   });
 
+  async function syncGameState() {
+    if (!online || online.gameId !== match.game_id) return;
+    const { data: state } = await sb.from('chess_games').select('status,result,winner_id,draw_offer_by').eq('id', match.game_id).maybeSingle();
+    if (!state) return;
+    if (state.draw_offer_by && state.draw_offer_by !== uid && !drawOfferHandled && !over) {
+      drawOfferHandled = true;
+      const accept = confirm('Dein Gegner bietet Remis an. Möchtest du das Remis annehmen?');
+      const { error } = await sb.rpc('chess_respond_draw', { p_game_id: match.game_id, p_accept: accept });
+      if (error) $('status').textContent = error.message || 'Antwort konnte nicht gespeichert werden.';
+      else if (!accept) $('status').textContent = 'Remisangebot abgelehnt.';
+    }
+    if (state.status === 'finished' && !over) {
+      if (state.result === 'draw') agreedDraw = true;
+      else if (state.result === 'resign' && state.winner_id === uid) resignedByOpponent = true;
+      else if (!game.isGameOver()) $('status').textContent = 'Die Online-Partie wurde beendet.';
+      online.finished = true; ui();
+    }
+  }
+
   const conn = {
     on(event, handler) {
       if (event === 'data') dataHandler = handler;
     },
     async send(move) {
       if (move?.tc) return;
-      const { error } = await sb.rpc('chess_submit_move', {
-        p_game_id: match.game_id,
-        p_from: move.from,
-        p_to: move.to,
-        p_promotion: move.promotion || null,
-        p_fen: game.fen()
+      let response;
+      if (move?.type === 'draw-offer') response = await sb.rpc('chess_offer_draw', { p_game_id: match.game_id });
+      else if (move?.type === 'draw-response') response = await sb.rpc('chess_respond_draw', { p_game_id: match.game_id, p_accept: !!move.accept });
+      else if (move?.type === 'resign') response = await sb.rpc('chess_resign_game', { p_game_id: match.game_id });
+      else response = await sb.rpc('chess_submit_move', {
+        p_game_id: match.game_id, p_from: move.from, p_to: move.to,
+        p_promotion: move.promotion || null, p_fen: game.fen()
       });
-      if (error) throw new Error(error.message || 'Zug konnte nicht gespeichert werden.');
+      if (response?.error) throw new Error(response.error.message || 'Aktion konnte nicht gespeichert werden.');
     },
     close() {
       clearInterval(syncTimer); syncTimer = null;
@@ -667,12 +725,9 @@ async function connectMatchedGame(match) {
       for (const row of rows || []) {
         lastPly = Math.max(lastPly, Number(row.ply));
         if (row.user_id === uid) continue;
-        dataHandler?.({
-          from: row.from_sq,
-          to: row.to_sq,
-          promotion: row.promotion || undefined
-        });
+        dataHandler?.({ from: row.from_sq, to: row.to_sq, promotion: row.promotion || undefined });
       }
+      await syncGameState();
     } catch (error) {
       net(error?.message || 'Online-Züge konnten nicht synchronisiert werden.');
     } finally { syncing = false; }

@@ -440,7 +440,7 @@ export class Chessboard {
 				droppableHoverBorderWidth: '5px',
 				captureIndicatorSize: '8px',
 				captureIndicatorColor: 'rgba(0, 0, 0, 0.15)',
-				draggedPieceScale: 1.3,
+				draggedPieceScale: 1.0,
 				hoverCursor: 'grab',
 				grabCursor: 'grabbing',
 				promotionPanelBackground: 'rgba(241, 241, 241, 1)',
@@ -475,7 +475,7 @@ export class Chessboard {
 			clickingEnabled: true,
 
 			pieceDragThreshold: 5,
-			pieceClickThreshold: 40,
+			pieceClickThreshold: 10,
 
 			pieceAnimationDuration: 0.1,
 			pieceAnimationEasing: 'ease-out',
@@ -2615,6 +2615,7 @@ export class Chessboard {
 			'background-repeat': 'no-repeat',
 			'background-position': 'center center',
 			'user-select': 'none',
+			'touch-action': 'none',
 			'-webkit-touch-callout': 'none',
 			'-webkit-text-size-adjust': 'none',
 			'-webkit-user-select': 'none',
@@ -2737,6 +2738,7 @@ export class Chessboard {
 		// Draggable styling
 		DOMUtils.addCSSRule(this.styleSheet, `#squares-${this.id} .ui-draggable`, {
 			'user-select': 'none',
+			'touch-action': 'none',
 			'z-index': '9'
 		});
 	}
@@ -2761,6 +2763,7 @@ export class Chessboard {
 			'animation': 'fadeIn 0.2s ease-out',
 			'width': '100%',
 			'user-select': 'none',
+			'touch-action': 'none',
 			'-webkit-touch-callout': 'none',
 			'-webkit-text-size-adjust': 'none',
 			'-webkit-user-select': 'none'

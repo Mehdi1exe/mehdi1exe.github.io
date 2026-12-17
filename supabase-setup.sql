@@ -588,3 +588,54 @@ revoke all on function public.chess_friends_data() from public,anon;
 revoke all on function public.chess_friend_challenge(uuid,text) from public,anon;
 revoke all on function public.chess_friend_answer_challenge(uuid,boolean) from public,anon;
 revoke all on function public.chess_friend_outgoing_status() from public,anon;
+
+
+-- Aktionen während einer Online-Partie: Remis anbieten/annehmen und aufgeben.
+alter table public.chess_games add column if not exists draw_offer_by uuid references auth.users(id) on delete set null;
+alter table public.chess_games add column if not exists result text;
+alter table public.chess_games add column if not exists winner_id uuid references auth.users(id) on delete set null;
+
+create or replace function public.chess_offer_draw(p_game_id uuid)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_game public.chess_games%rowtype;
+begin
+ if v_uid is null then raise exception 'Bitte anmelden.'; end if;
+ select * into v_game from public.chess_games where id=p_game_id for update;
+ if not found or v_game.status<>'active' or (v_uid<>v_game.white_id and v_uid<>v_game.black_id) then raise exception 'Partie nicht verfügbar.'; end if;
+ update public.chess_games set draw_offer_by=v_uid,updated_at=now() where id=p_game_id;
+ return true;
+end $$;
+
+create or replace function public.chess_respond_draw(p_game_id uuid,p_accept boolean)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_game public.chess_games%rowtype;
+begin
+ if v_uid is null then raise exception 'Bitte anmelden.'; end if;
+ select * into v_game from public.chess_games where id=p_game_id for update;
+ if not found or v_game.status<>'active' or (v_uid<>v_game.white_id and v_uid<>v_game.black_id) or v_game.draw_offer_by is null or v_game.draw_offer_by=v_uid then raise exception 'Kein offenes Remisangebot gefunden.'; end if;
+ if p_accept then
+   update public.chess_games set status='finished',result='draw',winner_id=null,draw_offer_by=null,updated_at=now() where id=p_game_id;
+ else
+   update public.chess_games set draw_offer_by=null,updated_at=now() where id=p_game_id;
+ end if;
+ return true;
+end $$;
+
+create or replace function public.chess_resign_game(p_game_id uuid)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_game public.chess_games%rowtype; v_winner uuid;
+begin
+ if v_uid is null then raise exception 'Bitte anmelden.'; end if;
+ select * into v_game from public.chess_games where id=p_game_id for update;
+ if not found or v_game.status<>'active' or (v_uid<>v_game.white_id and v_uid<>v_game.black_id) then raise exception 'Partie nicht verfügbar.'; end if;
+ v_winner:=case when v_uid=v_game.white_id then v_game.black_id else v_game.white_id end;
+ update public.chess_games set status='finished',result='resign',winner_id=v_winner,draw_offer_by=null,updated_at=now() where id=p_game_id;
+ return true;
+end $$;
+
+grant execute on function public.chess_offer_draw(uuid) to authenticated;
+grant execute on function public.chess_respond_draw(uuid,boolean) to authenticated;
+grant execute on function public.chess_resign_game(uuid) to authenticated;
+revoke all on function public.chess_offer_draw(uuid) from public,anon;
+revoke all on function public.chess_respond_draw(uuid,boolean) from public,anon;
+revoke all on function public.chess_resign_game(uuid) from public,anon;
