@@ -1,22 +1,30 @@
-# chess.de – Version 10.4
+# chess.de – Version 11
 
-Eine browserbasierte Schachplattform mit 12 Computergegnern, Partienanalyse,
-Spielerkonten, Freundesliste mit Anfragen und direkten 1-gegen-1-Herausforderungen, automatischer Online-Gegnersuche und speicherbaren Brettdesigns.
+Eine browserbasierte Schachplattform mit Computergegnern, Spielerprofilen,
+Freundesliste, Online-Herausforderungen, Brettdesigns und auswählbaren Figuren.
 
-## Schnellstart mit GitHub Pages
+## Veröffentlichung auf GitHub Pages
 
-1. Lade alle Dateien aus diesem Ordner in die oberste Ebene deines Repositories.
-2. Überschreibe die vorhandenen Dateien.
-3. Stelle unter **Settings → Pages** `main` und `/ (root)` ein.
-4. Öffne deine Website nach der Veröffentlichung neu mit `Strg+F5`.
+1. ZIP entpacken.
+2. Alle Dateien in die oberste Ebene des Repositorys `Mehdi1exe/mehdi1exe.github.io` hochladen und vorhandene Dateien überschreiben.
+3. Den Ordner `pieces/sahne` kannst du mit hochladen; das Sahne-Set ist zusätzlich direkt in `app.js` eingebettet und benötigt den Ordner zum Anzeigen nicht.
+4. Unter **Settings → Pages** Branch `main` und Ordner `/ (root)` prüfen.
+5. Website danach mit `Strg+F5` (PC) oder vollständig neu laden (Handy).
 
-Für Konten auf mehreren Geräten und automatische Online-Gegnersuche ist zusätzlich
-Supabase nötig. Lies dazu **LIESMICH.txt** und führe **supabase-setup.sql** aus.
+## Supabase (für Konten und Synchronisierung)
 
-`config.js` enthält absichtlich noch keine Projekt-Zugangsdaten. Trage dort nur
-die öffentliche Supabase-URL und den öffentlichen anon/publishable Key ein –
-niemals den `service_role`- oder einen anderen geheimen Schlüssel.
+`config.js` enthält absichtlich leere Werte. Trage dort deine eigene **Project URL** und den öffentlichen **anon/publishable Key** ein. Bei einem neuen Projekt `supabase-setup.sql` vollständig ausführen. Wenn dein bisheriges Projekt bereits mit Version 10 eingerichtet wurde, reicht `supabase-v11-update.sql`.
 
-Version 10.2: Während einer Partie werden Navigation und Seitenleisten ausgeblendet. Im Spiel bleiben Brett drehen, Aufgeben und Remis anbieten sichtbar. Mobile Ziehbewegungen wurden verkleinert und die Touch-Bedienung angepasst. Für Online-Remisangebote und Aufgeben bitte das aktualisierte supabase-setup.sql im Supabase SQL Editor ausführen.
+In Supabase unter **Authentication → URL Configuration** die GitHub-Pages-Adresse als Site URL sowie als Redirect URL eintragen.
 
-Version 10.4 ergänzt persönliche Brettfarben, Figuren-Sets und Figurengröße, die im Profil gespeichert werden können. Für Synchronisierung über mehrere Geräte Supabase in config.js einrichten und die aktualisierte supabase-setup.sql ausführen.
+**Wichtig:** Niemals einen `service_role`- oder Secret-Key in `config.js` eintragen oder öffentlich hochladen. Der Browser darf nur den öffentlichen anon/publishable Key verwenden.
+
+## Version 11
+
+- Sahne-Figuren liegen direkt als SVG-Daten in `app.js`, sodass fehlende Unterordner keine leeren Felder mehr verursachen.
+- Touchgeräte nutzen Tippen auf Figur und Zielfeld. Am PC bleibt Ziehen möglich.
+- Figuren werden auf die Feldgröße begrenzt und zentriert.
+- Weichere Zug- und Rückbewegungsanimationen sowie Rücksicht auf reduzierte Bewegung.
+- Supabase-Designspeicherung akzeptiert jetzt auch das Sahne-Figuren-Set.
+
+Die Dateien wurden auf JavaScript-Syntax, die eingebetteten SVGs und die ZIP-Struktur geprüft. Ein echter Mehrgeräte-Test ist erst mit deinen Supabase-Projektdaten möglich.

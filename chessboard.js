@@ -2118,19 +2118,17 @@ export class Chessboard {
 		this.dragStarted = false;
 		this.dragStartXY = { x, y };
 
-		// Does the square have a piece?
-		if (!square.firstChild) {
-			
+		// Touch devices use tap-to-select / tap-to-move. Prevent compatibility
+		// mouse events on both occupied and empty squares.
+		if (event.type === 'touchstart') {
+			event.preventDefault();
 			return;
-		};
-
-		event.preventDefault();
-
-
-
-		if (event.type === 'touchstart' || event.button === 0) {
-			this._startDrag(square);
 		}
+
+		// Mouse / trackpad interaction keeps classic drag-and-drop.
+		if (!square.firstChild) return;
+		event.preventDefault();
+		if (event.button === 0) this._startDrag(square);
 	}
 
 	/**
@@ -2151,6 +2149,7 @@ export class Chessboard {
 
 		const { x, y } = this._getEventCoordinates(event);
 
+		if (event.type === 'touchcancel') { this._stopDrag(x, y); return; }
 		if (event.type === 'touchend' || event.button === 0) {
 			const wasClick = this._stopDrag(x, y);
 			if (wasClick && !fromDocument) this._handleClickLogic(event);
@@ -2212,7 +2211,7 @@ export class Chessboard {
 
 		// Add document listeners for dragging outside board
 		['mousemove', 'touchmove'].forEach(type => this._addTrackedEventListener(document, type, this.boundDocumentMouseMove, { passive: false }));
-		['mouseup', 'touchend'].forEach(type => this._addTrackedEventListener(document, type, this.boundDocumentMouseUp));
+		['mouseup', 'touchend', 'touchcancel'].forEach(type => this._addTrackedEventListener(document, type, this.boundDocumentMouseUp));
 	}
 
 	/**
@@ -2256,7 +2255,7 @@ export class Chessboard {
 
 		// Remove document listeners
 		['mousemove', 'touchmove'].forEach(type => this._removeTrackedEventListener(document, type, this.boundDocumentMouseMove));
-		['mouseup', 'touchend'].forEach(type => this._removeTrackedEventListener(document, type, this.boundDocumentMouseUp));
+		['mouseup', 'touchend', 'touchcancel'].forEach(type => this._removeTrackedEventListener(document, type, this.boundDocumentMouseUp));
 
 		const square = this.getSquareFromPosition(x, y);
 		if (!square) {

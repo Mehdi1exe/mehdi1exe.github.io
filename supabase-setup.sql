@@ -1,4 +1,4 @@
--- chess.de Version 10
+-- chess.de Version 11
 -- In Supabase: SQL Editor -> New query -> gesamten Inhalt ausführen.
 -- Dieses Skript ist idempotent und kann bei Bedarf erneut ausgeführt werden.
 
@@ -652,7 +652,7 @@ create or replace function public.chess_update_appearance(p_appearance jsonb)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
@@ -664,7 +664,7 @@ begin
   if v_uid is null then raise exception 'Bitte anmelden.'; end if;
   if p_appearance is null or jsonb_typeof(p_appearance) is distinct from 'object' then raise exception 'Ungültiges Design.'; end if;
   if v_board is null or v_board not in ('schiefer','gruen','holz','nacht','ozean','lavendel') then raise exception 'Unbekanntes Brettdesign.'; end if;
-  if v_pieces is null or v_pieces not in ('klassisch','unicode','gold') then raise exception 'Unbekanntes Figuren-Set.'; end if;
+  if v_pieces is null or v_pieces not in ('klassisch','unicode','gold','sahne') then raise exception 'Unbekanntes Figuren-Set.'; end if;
   begin v_size := (p_appearance->>'size')::int;
   exception when others then raise exception 'Ungültige Figurengröße.'; end;
   if v_size is null or v_size < 60 or v_size > 100 then raise exception 'Figurengröße außerhalb des erlaubten Bereichs.'; end if;
