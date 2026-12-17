@@ -616,3 +616,8 @@ body.game-active #resign, body.game-active #drawOffer { display:flex !important;
   body.game-active .game-feedback { min-height:21px; }
   body.game-active .tool-button { min-height:29px; padding:.2rem; }
 }
+
+/* Persönliches Brettdesign */
+.appearance-status{margin:.1rem 0 0;font-size:.78rem;line-height:1.45;min-height:1.2em}
+#look,#pieceSet{width:100%}
+#psize{width:100%;accent-color:var(--accent)}

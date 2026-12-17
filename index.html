@@ -247,22 +247,32 @@
       <details id="lookbox" class="control-card settings-card">
         <summary>Darstellung anpassen</summary>
         <div class="settings-content">
-          <label class="field-label">Brettdesign
+          <label class="field-label">Brettfarben
             <select id="look">
               <option value="schiefer">Schiefer</option>
               <option value="gruen">Turniergrün</option>
               <option value="holz">Holz</option>
               <option value="nacht">Nacht</option>
+              <option value="ozean">Ozean</option>
+              <option value="lavendel">Lavendel</option>
+            </select>
+          </label>
+          <label class="field-label">Figuren-Set
+            <select id="pieceSet">
+              <option value="klassisch">Klassisch</option>
+              <option value="unicode">Unicode</option>
+              <option value="gold">Gold</option>
             </select>
           </label>
           <label class="field-label">Figurengröße <input id="psize" type="range" min="60" max="100" value="88"></label>
+          <p id="appearanceStatus" class="muted appearance-status" role="status" aria-live="polite">Dein Design wird gespeichert.</p>
         </div>
       </details>
     </aside>
   </main>
 
   <footer class="site-footer">
-    <span>chess.de · Version 10.2</span>
+    <span>chess.de · Version 10.3</span>
     <span>Spielen. Lernen. Besser werden.</span>
   </footer>
 

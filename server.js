@@ -17,7 +17,7 @@ try { db = JSON.parse(fs.readFileSync(DB, 'utf8')); } catch {}
 const save = () => { fs.writeFileSync(DB + '.tmp', JSON.stringify(db)); fs.renameSync(DB + '.tmp', DB); };
 const sha = t => crypto.createHash('sha256').update(t).digest('hex');
 const scrypt = (pw, salt) => crypto.scryptSync(pw, salt, 64);
-const pub = u => u && { name: u.name, rating: u.rating, w: u.w, d: u.d, l: u.l };
+const pub = u => u && { name: u.name, rating: u.rating, w: u.w, d: u.d, l: u.l, appearance: u.appearance || null };
 const json = (res, code, obj, h = {}) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...h }); res.end(JSON.stringify(obj)); };
 const sid = r => (/(?:^|; )sid=([a-f0-9]{64})/.exec(r.headers.cookie || '') || [])[1];
 const me = r => { const t = sid(r), s = t && db.sessions[sha(t)]; return s && s.exp > Date.now() ? db.users[s.u] : null; };
@@ -51,6 +51,14 @@ async function api(req, res, route) {
     return startSession(res, u);
   }
   if (route === 'logout') { const t = sid(req); if (t) { delete db.sessions[sha(t)]; save(); } return json(res, 200, {}, { 'Set-Cookie': 'sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0' }); }
+  if (route === 'appearance') {
+    const u = me(req); if (!u) return json(res, 401, { error: 'Bitte melde dich an.' });
+    const a = b.appearance || {};
+    const board = ['schiefer','gruen','holz','nacht','ozean','lavendel'].includes(a.board) ? a.board : 'schiefer';
+    const pieces = ['klassisch','unicode','gold'].includes(a.pieces) ? a.pieces : 'klassisch';
+    const size = Math.max(60, Math.min(100, Number.isFinite(Number(a.size)) ? Math.round(Number(a.size)) : 88));
+    u.appearance = { board, pieces, size }; save(); return json(res, 200, pub(u));
+  }
   if (route === 'result') {
     const u = me(req); if (!u) return json(res, 401, { error: 'Nicht angemeldet.' });
     const bot = BOT_RATING[b.bot], score = { w: 1, d: .5, l: 0 }[b.res];

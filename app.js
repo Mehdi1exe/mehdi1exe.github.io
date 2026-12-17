@@ -363,10 +363,15 @@ async function pbk(pw, salt) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 200000, hash: 'SHA-256' }, k, 256));
 }
-const pubU = u => u && { name: u.name, rating: u.rating, w: u.w, d: u.d, l: u.l };
+const pubU = u => u && { name: u.name, rating: u.rating, w: u.w, d: u.d, l: u.l, appearance: u.appearance || null };
 async function localApi(route, b = {}) {
   const users = LS.get('chessde-users') || {}, me = users[LS.get('chessde-session')];
   if (route === 'me') return pubU(me) || null;
+  if (route === 'appearance') {
+    if (!me) throw 'Bitte melde dich an, um das Design im Profil zu speichern.';
+    const a = normalizeAppearance(b.appearance);
+    me.appearance = a; LS.set('chessde-users', users); return pubU(me);
+  }
   if (route === 'logout') { localStorage.removeItem('chessde-session'); return {}; }
   if (route === 'result') {
     if (!me) throw 'Nicht angemeldet.';
@@ -395,13 +400,20 @@ async function localApi(route, b = {}) {
 const CFG = window.CHESS_CONFIG || {};
 const sb = CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
 const prof = async id => {
-  const { data, error } = await sb.from('profiles').select('name,rating,w,d,l').eq('id', id).single();
+  const { data, error } = await sb.from('profiles').select('name,rating,w,d,l,appearance').eq('id', id).single();
   if (error || !data) throw 'Profil konnte nicht geladen werden.';
   return data;
 };
 async function sbApi(route, b = {}) {
   if (route === 'me') { const { data } = await sb.auth.getSession(); return data.session ? prof(data.session.user.id) : null; }
   if (route === 'logout') { await sb.auth.signOut(); return {}; }
+  if (route === 'appearance') {
+    const { data: sessionData } = await sb.auth.getSession();
+    if (!sessionData.session) throw 'Bitte melde dich an, um das Design im Profil zu speichern.';
+    const { error } = await sb.rpc('chess_update_appearance', { p_appearance: normalizeAppearance(b.appearance) });
+    if (error) throw 'Design konnte nicht im Profil gespeichert werden. Führe das aktualisierte supabase-setup.sql aus.';
+    return prof(sessionData.session.user.id);
+  }
   if (route === 'result') {
     const { data: s } = await sb.auth.getSession(); if (!s.session) throw 'Nicht angemeldet.';
     const botRating = BOT_R[b.bot];
@@ -512,7 +524,7 @@ $('af').onsubmit = async e => {
       return;
     }
     account = r; $('pw').value = ''; $('pw2').value = ''; $('cd').value = '';
-    codeStep(false); $('dlg').close(); renderAuth(); startFriendRefresh(); toast('Anmeldung erfolgreich.');
+    codeStep(false); $('dlg').close(); await loadAppearanceForAccount(); renderAuth(); startFriendRefresh(); toast('Anmeldung erfolgreich.');
   } catch (m) {
     $('aerr').textContent = typeof m === 'string' ? m : 'Das hat nicht geklappt. Bitte versuche es erneut.';
   }
@@ -529,7 +541,7 @@ $('cancel').onclick = () => { codeStep(false); $('dlg').close(); };
     : mode === 'server' ? 'Dein Konto wird auf dem Server gespeichert.'
     : 'Testmodus: Das Konto wird nur in diesem Browser gespeichert. Für geräteübergreifende Konten richte Supabase ein.';
   $('amode').dataset.t = $('amode').textContent;
-  account = await api('me').catch(() => null); renderAuth(); if (typeof startFriendRefresh === 'function') startFriendRefresh();
+  account = await api('me').catch(() => null); await loadAppearanceForAccount(); renderAuth(); if (typeof startFriendRefresh === 'function') startFriendRefresh();
 })();
 
 /* ---------- Online gegen Freunde (WebRTC über PeerJS, kein eigener Server nötig) ---------- */
@@ -989,7 +1001,7 @@ async function analyse() {
 }
 $('analyse').onclick = analyse;
 
-/* ---------- Darstellung ---------- */
+/* ---------- Darstellung und persönliches Brettdesign ---------- */
 const root = document.documentElement;
 try { const t = localStorage.getItem('chessde-theme'); if (t) root.dataset.theme = t; } catch {}
 $('theme').onclick = () => {
@@ -997,8 +1009,99 @@ $('theme').onclick = () => {
   root.dataset.theme = dark ? 'light' : 'dark';
   try { localStorage.setItem('chessde-theme', root.dataset.theme); } catch {}
 };
-const LOOKS = { schiefer: ['#ebe7da', '#6a8799'], gruen: ['#eeeed2', '#769656'], holz: ['#f0d9b5', '#b58863'], nacht: ['#a8b3bd', '#3d4a57'] };
-$('look').onchange = () => board.setOption({ theme: { boardLightSquareColor: LOOKS[$('look').value][0], boardDarkSquareColor: LOOKS[$('look').value][1] } });
+const LOOKS = {
+  schiefer: ['#ebe7da', '#6a8799'],
+  gruen: ['#eeeed2', '#769656'],
+  holz: ['#f0d9b5', '#b58863'],
+  nacht: ['#a8b3bd', '#3d4a57'],
+  ozean: ['#dcecf0', '#4d8394'],
+  lavendel: ['#eee5f2', '#9279a5']
+};
+const DEFAULT_APPEARANCE = { board: 'schiefer', pieces: 'klassisch', size: 88 };
+const CLASSIC_PIECES = { ...board.getOption('theme.customPieceUrls') };
+const PIECE_GLYPHS = {
+  w: { p: '♙', n: '♘', b: '♗', r: '♖', q: '♕', k: '♔' },
+  b: { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛', k: '♚' }
+};
+function normalizeAppearance(value) {
+  const a = value && typeof value === 'object' ? value : {};
+  return {
+    board: Object.hasOwn(LOOKS, a.board) ? a.board : DEFAULT_APPEARANCE.board,
+    pieces: ['klassisch', 'unicode', 'gold'].includes(a.pieces) ? a.pieces : DEFAULT_APPEARANCE.pieces,
+    size: Math.max(60, Math.min(100, Number.isFinite(Number(a.size)) ? Math.round(Number(a.size)) : DEFAULT_APPEARANCE.size))
+  };
+}
+function svgPieceData(style, color, type) {
+  const glyph = PIECE_GLYPHS[color][type];
+  const whitePiece = color === 'w';
+  const fill = style === 'gold'
+    ? (whitePiece ? '#fff0bd' : '#453016')
+    : (whitePiece ? '#fffdf5' : '#20252b');
+  const stroke = style === 'gold'
+    ? (whitePiece ? '#9a6b22' : '#f1d28d')
+    : (whitePiece ? '#32383b' : '#f4f0e5');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="50" y="53" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, Noto Sans Symbols 2, Segoe UI Symbol, Arial Unicode MS, serif" font-size="82" font-weight="${style === 'gold' ? '600' : '400'}" fill="${fill}" stroke="${stroke}" stroke-width="${style === 'gold' ? '2.4' : '1.8'}" paint-order="stroke fill">${glyph}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+function pieceSetUrls(style) {
+  const urls = {};
+  for (const color of ['w', 'b']) for (const type of ['p', 'n', 'b', 'r', 'q', 'k']) {
+    urls[`${color}_${type}`] = svgPieceData(style, color, type);
+  }
+  return urls;
+}
+async function applyAppearance(value) {
+  const a = normalizeAppearance(value);
+  $('look').value = a.board;
+  $('pieceSet').value = a.pieces;
+  $('psize').value = String(a.size);
+  root.style.setProperty('--piece', a.size + '%');
+  const [light, dark] = LOOKS[a.board];
+  const pieceUrls = a.pieces === 'klassisch' ? CLASSIC_PIECES : pieceSetUrls(a.pieces);
+  await board.setOption({ theme: {
+    boardLightSquareColor: light,
+    boardDarkSquareColor: dark,
+    customPieceUrls: pieceUrls
+  }});
+}
+function currentAppearance() {
+  return normalizeAppearance({ board: $('look').value, pieces: $('pieceSet').value, size: $('psize').value });
+}
+async function saveAppearance() {
+  const appearance = currentAppearance();
+  try { LS.set('chessde-appearance', appearance); } catch {}
+  const status = $('appearanceStatus');
+  if (!account) {
+    status.textContent = 'Auf diesem Gerät gespeichert. Melde dich an, damit es in deinem Profil gespeichert wird.';
+    return;
+  }
+  status.textContent = 'Speichere dein Design …';
+  try {
+    const updated = await api('appearance', { appearance });
+    account = { ...account, ...updated, appearance };
+    status.textContent = mode === 'local'
+      ? 'Im Testprofil auf diesem Gerät gespeichert. Für Synchronisierung auf anderen Geräten muss Supabase eingerichtet sein.'
+      : 'Gespeichert in deinem Spielerprofil.';
+  } catch (error) {
+    status.textContent = typeof error === 'string' ? error : 'Speichern fehlgeschlagen. Prüfe deine Verbindung.';
+  }
+}
+async function loadAppearanceForAccount() {
+  let saved = null;
+  if (account?.appearance) saved = account.appearance;
+  else {
+    try { saved = LS.get('chessde-appearance'); } catch {}
+  }
+  const appearance = normalizeAppearance(saved);
+  await applyAppearance(appearance);
+  if (account && !account.appearance && saved) await saveAppearance();
+  else if ($('appearanceStatus')) $('appearanceStatus').textContent = account
+    ? (mode === 'local' ? 'Dein lokales Profil-Design ist geladen (nur auf diesem Gerät).' : 'Dein Profil-Design ist geladen.')
+    : 'Änderungen werden auf diesem Gerät gespeichert. Mit angemeldetem Supabase-Profil auch auf anderen Geräten.';
+}
+$('look').onchange = async () => { await applyAppearance(currentAppearance()); await saveAppearance(); };
+$('pieceSet').onchange = async () => { await applyAppearance(currentAppearance()); await saveAppearance(); };
 $('psize').oninput = () => root.style.setProperty('--piece', $('psize').value + '%');
+$('psize').onchange = saveAppearance;
 
 info(); ui();
