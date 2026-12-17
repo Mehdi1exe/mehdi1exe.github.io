@@ -1027,7 +1027,7 @@ function normalizeAppearance(value) {
   const a = value && typeof value === 'object' ? value : {};
   return {
     board: Object.hasOwn(LOOKS, a.board) ? a.board : DEFAULT_APPEARANCE.board,
-    pieces: ['klassisch', 'unicode', 'gold'].includes(a.pieces) ? a.pieces : DEFAULT_APPEARANCE.pieces,
+    pieces: ['klassisch', 'unicode', 'gold', 'sahne'].includes(a.pieces) ? a.pieces : DEFAULT_APPEARANCE.pieces,
     size: Math.max(60, Math.min(100, Number.isFinite(Number(a.size)) ? Math.round(Number(a.size)) : DEFAULT_APPEARANCE.size))
   };
 }
@@ -1045,6 +1045,12 @@ function svgPieceData(style, color, type) {
 }
 function pieceSetUrls(style) {
   const urls = {};
+  if (style === 'sahne') {
+    for (const color of ['w', 'b']) for (const type of ['p', 'n', 'b', 'r', 'q', 'k']) {
+      urls[`${color}_${type}`] = `pieces/sahne/${color}${type.toUpperCase()}.svg`;
+    }
+    return urls;
+  }
   for (const color of ['w', 'b']) for (const type of ['p', 'n', 'b', 'r', 'q', 'k']) {
     urls[`${color}_${type}`] = svgPieceData(style, color, type);
   }

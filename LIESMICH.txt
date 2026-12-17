@@ -89,3 +89,10 @@ NEU IN VERSION 10.3 – PERSÖNLICHES BRETTDESIGN
 - Wenn du angemeldet bist, wird das Design im Spielerprofil gespeichert und nach dem Anmelden wieder geladen.
 - Für Supabase: Führe die aktualisierte supabase-setup.sql vollständig im SQL Editor deines Projekts aus, damit die Profilspalte „appearance“ und die Speicherfunktion angelegt werden.
 - Für geräteübergreifende Speicherung muss in config.js deine Supabase-Projekt-URL und dein öffentlicher anon/publishable Key eingetragen sein. Bleibt die Konfiguration leer, speichert der Testmodus das Design nur im jeweiligen Browser.
+
+
+VERSION 10.4 – NEUES FIGUREN-SET
+- Neues SVG-Figurenset „Sahne 3D – detailreich“ mit zwölf selbst erstellten Vektorfiguren.
+- Auswahl unter Design > Figuren-Set.
+- Die bestehende Profil-Speicherung der Designauswahl bleibt erhalten.
+- Inspirationsreferenz: Sahne-Chess-Checkers-Pieces (MIT-0), https://github.com/BarioIsCoding/Sahne-Chess-Checkers-Pieces
