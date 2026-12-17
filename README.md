@@ -1,4 +1,4 @@
-# chess.de – Version 10.3
+# chess.de – Version 10.4
 
 Eine browserbasierte Schachplattform mit 12 Computergegnern, Partienanalyse,
 Spielerkonten, Freundesliste mit Anfragen und direkten 1-gegen-1-Herausforderungen, automatischer Online-Gegnersuche und speicherbaren Brettdesigns.
@@ -19,4 +19,4 @@ niemals den `service_role`- oder einen anderen geheimen Schlüssel.
 
 Version 10.2: Während einer Partie werden Navigation und Seitenleisten ausgeblendet. Im Spiel bleiben Brett drehen, Aufgeben und Remis anbieten sichtbar. Mobile Ziehbewegungen wurden verkleinert und die Touch-Bedienung angepasst. Für Online-Remisangebote und Aufgeben bitte das aktualisierte supabase-setup.sql im Supabase SQL Editor ausführen.
 
-Version 10.3 ergänzt persönliche Brettfarben, Figuren-Sets und Figurengröße, die im Profil gespeichert werden können. Für Synchronisierung über mehrere Geräte Supabase in config.js einrichten und die aktualisierte supabase-setup.sql ausführen.
+Version 10.4 ergänzt persönliche Brettfarben, Figuren-Sets und Figurengröße, die im Profil gespeichert werden können. Für Synchronisierung über mehrere Geräte Supabase in config.js einrichten und die aktualisierte supabase-setup.sql ausführen.
