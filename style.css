@@ -857,3 +857,54 @@ body:not(.game-active) .control-card:nth-child(3){animation-delay:.07s}
   .rail-link,.play-tab{transition:none}
 }
 body.game-active .product-rail{display:none!important}
+
+
+/* Version 13: echte Unterseiten statt Sprungmarken */
+body.page-open .app-shell,
+body.page-open .site-footer { display:none !important; }
+body.page-open .product-rail { display:none !important; }
+.subpage{
+  display:block; min-height:calc(100vh - 76px);
+  margin:0 auto; padding:clamp(1rem,3vw,2.4rem);
+  width:min(1440px,100%); animation:pageEnter .22s ease-out;
+}
+.subpage[hidden]{display:none}
+.subpage-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.page-back{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:.65rem .9rem;font-weight:750;cursor:pointer}
+.subpage-content{display:grid;gap:1.2rem}
+.subpage-title{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.subpage-title h1{font:700 clamp(1.7rem,3vw,2.5rem) 'Space Grotesk',sans-serif;margin:.2rem 0}
+.subpage-lead{color:var(--muted);max-width:70ch;line-height:1.55}
+.page-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:1rem;align-items:start}
+.page-panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:clamp(1rem,2vw,1.4rem);box-shadow:0 12px 35px rgba(0,0,0,.08)}
+.page-panel h2{margin:.1rem 0 .8rem;font:700 1.15rem 'Space Grotesk',sans-serif}
+.page-empty{padding:2rem;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.page-action{border:0;border-radius:10px;padding:.7rem 1rem;background:var(--accent);color:#15201b;font-weight:850;cursor:pointer}
+#subpage .move-card,#subpage .profile-card,#subpage #lookbox,#subpage #analysis{display:block!important}
+#subpage #moves{max-height:none;overflow:visible}
+#subpage .analysis-card{padding:0;border:0;background:transparent}
+.analysis-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:1rem;align-items:start}
+.analysis-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.analysis-stat{padding:1rem;border-radius:13px;background:var(--bg-raised);border:1px solid var(--line)}
+.analysis-stat strong{display:block;font:700 1.45rem 'Space Grotesk',sans-serif}
+.analysis-stat span{font-size:.72rem;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.analysis-actions{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.analysis-note{color:var(--muted);font-size:.82rem;line-height:1.5}
+#subpage #graph{height:210px}
+#subpage #anaList{max-height:620px;overflow:auto}
+#subpage #anaList li{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.62rem .75rem}
+.rail-link.is-active,.nav-link.active{color:var(--accent)}
+@keyframes pageEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){
+ .page-grid,.analysis-workspace{grid-template-columns:1fr}
+ .analysis-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .subpage{padding:1rem}
+}
+
+#subpage #analysis{display:block!important;margin-top:1rem}
+#subpage #analysis .section-title-row{margin-bottom:.8rem}
+#subpage #analysis #graph{height:230px;margin:.8rem 0}
+#subpage #analysis #anaList{max-height:640px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+#subpage #analysis #anaList li{min-width:0}
+#subpage #analysisResultsPanel{padding:1rem}
+@media(max-width:700px){#subpage #analysis #anaList{grid-template-columns:1fr}}

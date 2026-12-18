@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a1d">
   <meta name="description" content="chess.de – Spiele Schach gegen Bots oder finde automatisch einen Online-Gegner.">
   <title>chess.de – Schach spielen</title>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <div id="intro" aria-hidden="true">
@@ -26,9 +26,9 @@
       <span>chess<span class="brand-dot">.</span>de</span>
     </a>
     <nav class="main-nav" aria-label="Hauptnavigation">
-      <a class="nav-link active" href="#play">Spielen</a>
-      <a class="nav-link" href="#analysis">Analyse</a>
-      <a class="nav-link" href="#community">Online</a>
+      <a class="nav-link active" href="#play" data-page="play">Spielen</a>
+      <a class="nav-link" href="#analysis" data-page="analysis">Analyse</a>
+      <a class="nav-link" href="#community" data-page="players">Online</a>
     </nav>
     <div class="site-actions">
       <button id="theme" class="icon-button" type="button" title="Design wechseln" aria-label="Design wechseln">◐</button>
@@ -40,10 +40,10 @@
   </header>
 
   <aside class="product-rail" aria-label="chess.de Navigation">
-    <a class="rail-link is-active" href="#play" aria-current="page"><span aria-hidden="true">♟</span><small>Spielen</small></a>
-    <a class="rail-link" href="#moves"><span aria-hidden="true">↶</span><small>Partien</small></a>
-    <a class="rail-link" href="#community"><span aria-hidden="true">♙</span><small>Spieler</small></a>
-    <a class="rail-link" href="#lookbox"><span aria-hidden="true">◐</span><small>Design</small></a>
+    <a class="rail-link is-active" href="#play" data-page="play" aria-current="page"><span aria-hidden="true">♟</span><small>Spielen</small></a>
+    <a class="rail-link" href="#games" data-page="games"><span aria-hidden="true">↶</span><small>Partien</small></a>
+    <a class="rail-link" href="#players" data-page="players"><span aria-hidden="true">♙</span><small>Spieler</small></a>
+    <a class="rail-link" href="#design" data-page="design"><span aria-hidden="true">◐</span><small>Design</small></a>
   </aside>
 
   <main class="app-shell" id="play">
@@ -120,9 +120,9 @@
           <span class="heading-piece">♞</span>
         </div>
         <nav class="play-tabs" aria-label="Partie-Bereiche">
-          <a class="play-tab is-active" href="#game-setup">Neue Partie</a>
-          <a class="play-tab" href="#moves">Partien</a>
-          <a class="play-tab" href="#community">Spieler</a>
+          <a class="play-tab is-active" href="#play" data-page="play">Neue Partie</a>
+          <a class="play-tab" href="#games" data-page="games">Partien</a>
+          <a class="play-tab" href="#players" data-page="players">Spieler</a>
         </nav>
 
         <div class="mode-switch" id="game-setup" role="tablist" aria-label="Spielmodus">
@@ -285,8 +285,17 @@
     </aside>
   </main>
 
+
+  <main id="subpage" class="subpage" hidden aria-live="polite">
+    <div class="subpage-top">
+      <button id="pageBack" class="page-back" type="button">← Zurück zum Spiel</button>
+      <span class="eyebrow">CHESS.DE · DEIN BEREICH</span>
+    </div>
+    <div id="subpageContent" class="subpage-content"></div>
+  </main>
+
   <footer class="site-footer">
-    <span>chess.de · Version 12</span>
+    <span>chess.de · Version 13</span>
     <span>Spielen. Lernen. Besser werden.</span>
   </footer>
 
@@ -373,8 +382,9 @@
     }, true);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="config.js?v=12"></script>
+  <script src="config.js?v=13"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script type="module" src="app.js?v=12"></script>
+  <script type="module" src="app.js?v=13"></script>
+  <script src="pages.js?v=13" defer></script>
 </body>
 </html>

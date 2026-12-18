@@ -51,3 +51,4 @@ Supabase-Designvalidierung für "sahne": geprüft.
 ZIP-Archiv: wird vor Ausgabe getestet.
 Ein echter Mehrgeräte- und Gerätetest hängt von deinem Supabase-Projekt und
 deinem PC/Handy ab.
+\n\nVERSION 13 – UNTERSEITEN & PARTIEANALYSE\n- Navigation öffnet eigene Seiten für Partien, Spieler, Design und Analyse.\n- Partien-Seite zeigt die Zugliste.\n- Analyse-Seite bündelt Bewertungsverlauf, Zugklassifikation und Engine-Genauigkeit.\n- Analyse kann direkt über die Brett-Aktion oder über die Navigation gestartet werden.\n

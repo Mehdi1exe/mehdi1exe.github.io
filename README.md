@@ -32,3 +32,4 @@ Die Dateien wurden auf JavaScript-Syntax, die eingebetteten SVGs und die ZIP-Str
 
 ## Version 12
 Das Layout der Spielzentrale wurde mit eigener Navigation und Spiel-Tabs überarbeitet. SVG-Figuren aus Data-URIs werden jetzt direkt gecacht.
+\n\nVERSION 13 – UNTERSEITEN & PARTIEANALYSE\n- Navigation öffnet eigene Seiten für Partien, Spieler, Design und Analyse.\n- Partien-Seite zeigt die Zugliste.\n- Analyse-Seite bündelt Bewertungsverlauf, Zugklassifikation und Engine-Genauigkeit.\n- Analyse kann direkt über die Brett-Aktion oder über die Navigation gestartet werden.\n
