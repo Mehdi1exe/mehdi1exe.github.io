@@ -1,4 +1,4 @@
-chess.de – Version 11
+chess.de – Version 12
 ====================
 
 WAS IST NEU?
@@ -19,7 +19,7 @@ VERÖFFENTLICHEN
    https://github.com/Mehdi1exe/mehdi1exe.github.io
 3. Vorhandene Dateien überschreiben.
 4. Unter Settings > Pages Branch "main" und Ordner "/ (root)" prüfen.
-5. Website vollständig neu laden. Unten muss "Version 11" stehen.
+5. Website vollständig neu laden. Unten muss "Version 12" stehen.
 
 SUPABASE
 --------

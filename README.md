@@ -1,4 +1,4 @@
-# chess.de – Version 11
+# chess.de – Version 12
 
 Eine browserbasierte Schachplattform mit Computergegnern, Spielerprofilen,
 Freundesliste, Online-Herausforderungen, Brettdesigns und auswählbaren Figuren.
@@ -19,7 +19,7 @@ In Supabase unter **Authentication → URL Configuration** die GitHub-Pages-Adre
 
 **Wichtig:** Niemals einen `service_role`- oder Secret-Key in `config.js` eintragen oder öffentlich hochladen. Der Browser darf nur den öffentlichen anon/publishable Key verwenden.
 
-## Version 11
+## Version 12
 
 - Sahne-Figuren liegen direkt als SVG-Daten in `app.js`, sodass fehlende Unterordner keine leeren Felder mehr verursachen.
 - Touchgeräte nutzen Tippen auf Figur und Zielfeld. Am PC bleibt Ziehen möglich.
@@ -28,3 +28,7 @@ In Supabase unter **Authentication → URL Configuration** die GitHub-Pages-Adre
 - Supabase-Designspeicherung akzeptiert jetzt auch das Sahne-Figuren-Set.
 
 Die Dateien wurden auf JavaScript-Syntax, die eingebetteten SVGs und die ZIP-Struktur geprüft. Ein echter Mehrgeräte-Test ist erst mit deinen Supabase-Projektdaten möglich.
+
+
+## Version 12
+Das Layout der Spielzentrale wurde mit eigener Navigation und Spiel-Tabs überarbeitet. SVG-Figuren aus Data-URIs werden jetzt direkt gecacht.

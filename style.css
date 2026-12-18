@@ -660,3 +660,200 @@ body.game-active #resign, body.game-active #drawOffer { display:flex !important;
     transition:none !important;
   }
 }
+
+
+/* Version 12 – chess.de play hub: original, desktop/mobile responsive layout */
+.main-nav{display:none}
+:root{
+  --bg:#101819;
+  --bg-raised:#182323;
+  --panel:#1b2929;
+  --panel-soft:#223333;
+  --panel-hover:#2b4140;
+  --text:#f2f6f1;
+  --muted:#a1b1aa;
+  --line:#334746;
+  --accent:#a9d36f;
+  --accent-strong:#bfe68a;
+  --accent-ink:#172116;
+  --shadow:0 18px 48px rgba(0,0,0,.2);
+}
+body:not(.game-active){
+  background:
+    radial-gradient(ellipse at 68% -12%,rgba(146,190,103,.13),transparent 42rem),
+    linear-gradient(180deg,#111b1c 0%,var(--bg) 42%,#0d1516 100%);
+}
+.sitebar{
+  height:68px;
+  padding:0 clamp(1rem,2.4vw,2.2rem);
+  gap:1.2rem;
+  background:rgba(17,27,28,.94);
+  border-bottom-color:rgba(147,175,154,.16);
+}
+.brand{font-size:1.58rem;letter-spacing:-.065em}
+.brand-mark{width:39px;height:39px;border-radius:12px;box-shadow:0 8px 22px rgba(169,211,111,.18)}
+.main-nav{gap:.15rem}
+.nav-link{padding:0 .72rem;font-size:.86rem}
+.site-actions{gap:.65rem}
+.product-rail{
+  position:fixed;z-index:45;left:0;top:68px;bottom:0;width:78px;
+  display:flex;flex-direction:column;align-items:stretch;gap:.45rem;
+  padding:.9rem .55rem 1rem;
+  background:rgba(19,30,30,.97);
+  border-right:1px solid rgba(147,175,154,.16);
+  backdrop-filter:blur(16px);
+}
+.rail-link{
+  min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28rem;
+  border-radius:13px;text-decoration:none;color:#91a39c;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.rail-link span{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.035);font-size:1.35rem}
+.rail-link small{font-size:.64rem;font-weight:800;letter-spacing:.015em}
+.rail-link:hover{background:#243736;color:var(--text);transform:translateY(-1px)}
+.rail-link.is-active{background:rgba(169,211,111,.12);color:var(--accent)}
+.rail-link.is-active span{background:rgba(169,211,111,.16);box-shadow:inset 0 0 0 1px rgba(169,211,111,.22)}
+.app-shell{
+  width:calc(100% - 78px);max-width:none;margin:0 0 0 78px;
+  padding:1.35rem clamp(1rem,2.1vw,2rem) 2rem;
+  grid-template-columns:minmax(0,1.42fr) minmax(340px,.72fr);
+  gap:clamp(1rem,1.6vw,1.55rem);
+  align-items:start;
+}
+.play-column{gap:.8rem;min-width:0}
+.board-card{
+  padding:clamp(.65rem,1.2vw,1rem);
+  border-radius:19px;
+  border-color:rgba(160,188,166,.2);
+  background:linear-gradient(145deg,rgba(37,56,54,.96),rgba(23,36,36,.99));
+  box-shadow:0 22px 58px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.player-strip{min-height:58px;padding:.35rem .35rem;gap:.72rem}
+.player-avatar{width:43px;height:43px;border-radius:13px;background:#233735;border-color:rgba(171,201,170,.15)}
+.player-identity strong{font-size:.95rem;letter-spacing:-.015em}
+.player-identity span{font-size:.76rem}
+.player-tag{border-radius:6px;padding:.2rem .48rem}
+.clk{
+  min-width:92px;padding:.5rem .72rem;border-radius:10px;
+  background:#101a1b;border:1px solid rgba(169,211,111,.12);
+  font-size:1.22rem;box-shadow:inset 0 1px 4px rgba(0,0,0,.25);
+}
+.clk.on{background:rgba(169,211,111,.14);border-color:var(--accent);box-shadow:0 0 0 2px rgba(169,211,111,.12),0 0 22px rgba(169,211,111,.09)}
+.chessboard-host{border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.22);background:#718b7c}
+#board .square img:not(.being-dragged){filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))}
+#board .square.selected-square{box-shadow:inset 0 0 0 4px rgba(244,214,105,.95)}
+.game-feedback{min-height:42px;padding:.1rem .35rem}
+.status-wrap{gap:.65rem}
+#status{font-size:.86rem}
+.board-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));gap:.48rem}
+.tool-button{min-height:42px;border-radius:11px;background:#1d2c2d;font-size:.81rem}
+.tool-button:hover{border-color:rgba(169,211,111,.45);box-shadow:0 5px 16px rgba(0,0,0,.14)}
+.control-column{
+  gap:.78rem;position:sticky;top:82px;
+  max-height:calc(100svh - 96px);overflow-y:auto;overscroll-behavior:contain;
+  padding:0 .18rem .75rem 0;scrollbar-width:thin;scrollbar-color:#50645d transparent;
+}
+.control-card{
+  padding:1.05rem 1.1rem;border-radius:16px;
+  border-color:rgba(160,188,166,.17);
+  background:linear-gradient(145deg,rgba(31,47,46,.98),rgba(24,38,38,.98));
+  box-shadow:0 10px 28px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.panel-heading{margin-bottom:.82rem}
+.panel-heading h1{font-size:1.35rem}
+.eyebrow{font-size:.64rem;letter-spacing:.15em}
+.heading-piece{font-size:2.1rem;color:var(--accent)}
+.play-tabs{
+  display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:.2rem;
+  padding:4px;margin:0 0 .85rem;border-radius:11px;
+  background:#121d1e;border:1px solid rgba(150,180,158,.1);
+}
+.play-tab{
+  min-width:0;padding:.58rem .35rem;text-align:center;border-radius:8px;
+  text-decoration:none;color:#92a49c;font-size:.77rem;font-weight:800;
+  transition:background .16s ease,color .16s ease;
+}
+.play-tab:hover{background:#243735;color:var(--text)}
+.play-tab.is-active{background:#30483d;color:#d4efad;box-shadow:0 2px 7px rgba(0,0,0,.18)}
+.mode-switch{margin-bottom:.82rem;background:#111c1d;border:1px solid rgba(150,180,158,.1)}
+.mode-tab{padding:.68rem;font-size:.82rem;border-radius:8px}
+.mode-tab.active{background:#2c4239;color:#d4efad}
+.mode-panel{gap:.75rem}
+.field-label{color:#aab8b1;font-size:.78rem;gap:.34rem}
+.field-label select,.field-label input{border-color:rgba(155,184,164,.17);background:#121d1e;border-radius:9px;font-size:.86rem}
+.bot-card{background:#152222;border-color:rgba(155,184,164,.15);border-radius:12px}
+.button-primary{background:linear-gradient(135deg,#a9d36f,#8ab957);border-color:#a9d36f;color:#172116}
+.button-primary:hover{background:linear-gradient(135deg,#c1e98b,#9dcb68);border-color:#c1e98b}
+.button-wide{min-height:46px;border-radius:11px}
+.button-secondary{background:#182827}
+.queue-status{background:#142020;border-color:rgba(155,184,164,.13)}
+#friend,.friends-box{border-color:rgba(155,184,164,.16)}
+.move-card{padding-bottom:.8rem}
+#moves{max-height:210px;gap:.2rem .5rem;font-size:.82rem}
+#moves li{padding:.27rem .42rem;border-radius:7px}
+.profile-card{background:linear-gradient(145deg,rgba(35,53,48,.98),rgba(24,38,38,.98))}
+.profile-summary{padding:.72rem;border-radius:12px;background:rgba(10,20,19,.25)}
+.settings-card summary{font-size:.84rem}
+.site-footer{margin-left:78px;padding:1rem 2rem;border-top-color:rgba(147,175,154,.14)}
+.toast{border-radius:13px}
+
+/* Small entrance and interaction feedback; reduced-motion users keep the same layout. */
+@keyframes chessdePanelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+body:not(.game-active) .board-card,
+body:not(.game-active) .control-card{animation:chessdePanelIn .32s ease both}
+body:not(.game-active) .control-card:nth-child(2){animation-delay:.035s}
+body:not(.game-active) .control-card:nth-child(3){animation-delay:.07s}
+
+@media(max-width:1100px){
+  .app-shell{grid-template-columns:minmax(0,1fr) minmax(305px,.78fr);gap:1rem}
+  .control-card{padding:.95rem}
+}
+@media(max-width:900px){
+  .product-rail{
+    top:auto;right:0;bottom:0;width:auto;height:68px;left:0;
+    flex-direction:row;justify-content:space-around;align-items:stretch;gap:.2rem;
+    padding:.3rem max(.55rem,env(safe-area-inset-left)) calc(.3rem + env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-right));
+    border-right:0;border-top:1px solid rgba(147,175,154,.16);
+  }
+  .rail-link{flex:1;min-height:0;gap:.12rem;border-radius:10px}
+  .rail-link span{width:29px;height:29px;font-size:1.1rem}
+  .rail-link small{font-size:.61rem}
+  .app-shell{width:100%;margin:0;padding:1rem clamp(.65rem,2.2vw,1.2rem) 5.7rem;grid-template-columns:1fr;gap:1rem}
+  .control-column{position:static;max-height:none;overflow:visible;padding:0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .control-column>.control-card:first-child{grid-column:1/-1}
+  .site-footer{margin-left:0;padding-bottom:5.7rem}
+}
+@media(max-width:600px){
+  .sitebar{height:60px;padding:0 .75rem}
+  .brand{font-size:1.35rem;gap:.45rem}
+  .brand-mark{width:34px;height:34px;font-size:1.35rem}
+  .main-nav{display:none}
+  .site-actions{gap:.38rem}
+  .auth-actions button{padding:.5rem .58rem;font-size:.75rem}
+  .app-shell{padding:.65rem .5rem 5.4rem;gap:.8rem}
+  .board-card{padding:.4rem;border-radius:14px}
+  .player-strip{min-height:47px;padding:.2rem .22rem;gap:.42rem}
+  .player-avatar{width:35px;height:35px;font-size:1.18rem}
+  .player-identity strong{font-size:.82rem}
+  .player-identity span{font-size:.66rem}
+  .player-tag{font-size:.54rem;padding:.13rem .28rem}
+  .clk{min-width:70px;padding:.32rem .42rem;font-size:1rem}
+  .board-row{gap:0}
+  .evaluation-bar{display:none}
+  .chessboard-host{border-radius:5px}
+  .game-feedback{min-height:34px;padding:0 .12rem}
+  #status{font-size:.76rem}
+  .eval-line{font-size:.69rem}
+  .board-toolbar{gap:.28rem}
+  .tool-button{min-height:39px;padding:.35rem .18rem;font-size:.69rem;gap:.18rem}
+  .control-column{grid-template-columns:1fr}
+  .control-column>.control-card:first-child{grid-column:auto}
+  .control-card{padding:.9rem;border-radius:13px}
+  .panel-heading h1{font-size:1.22rem}
+  .site-footer{font-size:.67rem;padding-left:.8rem;padding-right:.8rem}
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.game-active) .board-card,body:not(.game-active) .control-card{animation:none}
+  .rail-link,.play-tab{transition:none}
+}
+body.game-active .product-rail{display:none!important}

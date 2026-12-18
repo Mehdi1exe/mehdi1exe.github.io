@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a1d">
   <meta name="description" content="chess.de – Spiele Schach gegen Bots oder finde automatisch einen Online-Gegner.">
   <title>chess.de – Schach spielen</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <div id="intro" aria-hidden="true">
@@ -38,6 +38,13 @@
       </div>
     </div>
   </header>
+
+  <aside class="product-rail" aria-label="chess.de Navigation">
+    <a class="rail-link is-active" href="#play" aria-current="page"><span aria-hidden="true">♟</span><small>Spielen</small></a>
+    <a class="rail-link" href="#moves"><span aria-hidden="true">↶</span><small>Partien</small></a>
+    <a class="rail-link" href="#community"><span aria-hidden="true">♙</span><small>Spieler</small></a>
+    <a class="rail-link" href="#lookbox"><span aria-hidden="true">◐</span><small>Design</small></a>
+  </aside>
 
   <main class="app-shell" id="play">
     <section class="play-column" aria-label="Schachbrett und Partie">
@@ -107,13 +114,18 @@
       <section class="control-card">
         <div class="panel-heading">
           <div>
-            <span class="eyebrow">DEIN NÄCHSTER ZUG</span>
+            <span class="eyebrow">SPIELZENTRALE</span>
             <h1>Schach spielen</h1>
           </div>
-          <span class="heading-piece">♟</span>
+          <span class="heading-piece">♞</span>
         </div>
+        <nav class="play-tabs" aria-label="Partie-Bereiche">
+          <a class="play-tab is-active" href="#game-setup">Neue Partie</a>
+          <a class="play-tab" href="#moves">Partien</a>
+          <a class="play-tab" href="#community">Spieler</a>
+        </nav>
 
-        <div class="mode-switch" role="tablist" aria-label="Spielmodus">
+        <div class="mode-switch" id="game-setup" role="tablist" aria-label="Spielmodus">
           <button id="botMode" type="button" class="mode-tab active" role="tab" aria-selected="true">Gegen Bot</button>
           <button id="onlineMode" type="button" class="mode-tab" role="tab" aria-selected="false">Online</button>
         </div>
@@ -191,7 +203,7 @@
               <p id="net" class="muted" role="status"></p>
             </div>
           </details>
-          <details id="friendsBox" class="friends-box" open>
+          <details id="friendsBox" class="friends-box">
             <summary>Freunde &amp; Herausforderungen</summary>
             <div class="friend-controls">
               <label class="field-label">Freund über Spielernamen hinzufügen
@@ -274,7 +286,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>chess.de · Version 11</span>
+    <span>chess.de · Version 12</span>
     <span>Spielen. Lernen. Besser werden.</span>
   </footer>
 
@@ -321,17 +333,26 @@
 
   <script>
     setTimeout(function () {
-      if (window.__APP !== 10) {
+      if (window.__APP !== 12) {
         const box = document.getElementById('stale');
         if (box) {
           box.hidden = false;
-          if (!box.textContent.trim()) box.textContent = 'Die App konnte nicht geladen werden. Prüfe, ob alle Dateien aus Version 9 im Repository liegen.';
+          if (!box.textContent.trim()) box.textContent = 'Die App konnte nicht geladen werden. Prüfe, ob alle Dateien aus Version 12 im Repository liegen.';
         }
       }
     }, 7000);
     document.getElementById('intro')?.addEventListener('animationend', function (e) {
       if (e.animationName === 'introOut') this.remove();
     });
+    document.querySelectorAll('a[href="#lookbox"]').forEach(link => link.addEventListener('click', () => {
+      const settings = document.getElementById('lookbox');
+      if (settings) settings.open = true;
+    }));
+    document.querySelectorAll('.rail-link, .play-tab').forEach(link => link.addEventListener('click', () => {
+      const selector = link.classList.contains('rail-link') ? '.rail-link' : '.play-tab';
+      document.querySelectorAll(selector).forEach(item => item.classList.remove('is-active'));
+      link.classList.add('is-active');
+    }));
     document.querySelectorAll('[data-auth]').forEach(btn => btn.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('chess-auth-open', { detail: btn.dataset.auth }));
     }));
@@ -352,8 +373,8 @@
     }, true);
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="config.js?v=11"></script>
+  <script src="config.js?v=12"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script type="module" src="app.js?v=11"></script>
+  <script type="module" src="app.js?v=12"></script>
 </body>
 </html>

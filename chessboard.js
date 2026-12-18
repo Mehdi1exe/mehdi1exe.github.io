@@ -2399,6 +2399,14 @@ export class Chessboard {
 				const key = `${color}_${type}`;
 				const url = this._getPieceUrl(color, type);
 				
+				// Data-URI SVGs are already complete image resources. Cache them directly so
+				// browsers do not depend on fetch(data:...) support or a network round-trip.
+				if (typeof url === 'string' && url.startsWith('data:image/')) {
+					this.pieceCache[key] = DOMUtils.createElement('img', {
+						attributes: { src: url, alt: type }
+					});
+					continue;
+				}
 				loadPromises.push(
 					fetch(url)
 						.then(response => response.ok ? response.text() : Promise.reject(response.status))

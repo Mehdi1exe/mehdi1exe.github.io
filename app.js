@@ -41,10 +41,10 @@ const BOTS = [
 ];
 const BOT_R = BOTS.map(b => b.rating);
 const $ = id => document.getElementById(id);
-window.__APP = 10;
+window.__APP = 12;
 if ($('stale')) $('stale').hidden = true;
 if (!$('clkTop')) {
-  document.body.prepend(Object.assign(document.createElement('p'), { textContent: 'Deine index.html ist veraltet. Lade alle Dateien aus der ZIP neu hoch und drücke Strg+F5.', style: 'background:#c0392b;color:#fff;padding:1rem;margin:0' }));
+  document.body.prepend(Object.assign(document.createElement('p'), { textContent: 'Deine index.html ist veraltet. Lade alle Dateien aus Version 12 neu hoch und aktualisiere die Seite vollständig.', style: 'background:#c0392b;color:#fff;padding:1rem;margin:0' }));
   throw new Error('index.html veraltet');
 }
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';

@@ -1,4 +1,4 @@
-chess.de – Version 11
+chess.de – Version 12
 ====================
 
 Diese Version behebt die beiden Figuren-Probleme aus den Screenshots:
@@ -26,7 +26,7 @@ DATEIEN HOCHLADEN
 3. Vorhandene Dateien überschreiben.
 4. Unter Settings > Pages Branch main und Ordner / (root) prüfen.
 5. Die Seite mit Strg+F5 am PC oder durch vollständiges Neuladen am Handy laden.
-6. Unten muss "Version 11" stehen.
+6. Unten muss "Version 12" stehen.
 
 SUPABASE EINRICHTEN
 -------------------
@@ -55,3 +55,11 @@ JavaScript-Syntax, eingebettete SVGs und ZIP-Integrität wurden geprüft.
 Ich kann keine fehlerfreie Funktion auf jedem realen Gerät oder eine echte
 Mehrgeräte-Synchronisierung behaupten, bevor die Seite mit deinem eigenen
 Supabase-Projekt und den betroffenen Geräten getestet wurde.
+
+
+VERSION 12 – NEUE SPIELZENTRALE
+- Eigene linke Navigation für Spielen, Partien, Spieler und Design.
+- Neuer Bereich rechts mit Tabs „Neue Partie“, „Partien“ und „Spieler“.
+- Überarbeitetes responsive Layout für Desktop, Tablet und Smartphone.
+- Eingebettete SVG-Figuren werden direkt aus dem Data-URI-Cache geladen, ohne fetch(data:...).
+- Versionserkennung und Cache-Versionen auf 12 aktualisiert.
