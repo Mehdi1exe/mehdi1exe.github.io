@@ -1,7 +1,13 @@
-// chess.de Version 12 Konfiguration
-// Hier nur die öffentliche Supabase-Projekt-URL und den anon/public bzw. publishable Key eintragen.
-// NIEMALS einen service_role / secret key in diese Datei schreiben.
+
+// chess.de Version 14 – Supabase-Konfiguration
+// Diese Datei verbindet chess.de mit deiner Supabase-Datenbank.
+//
+// Wichtig:
+// Nur den öffentlichen Publishable Key verwenden.
+// Niemals einen service_role- oder Secret-Key eintragen.
+
 window.CHESS_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://atokykugqjbcbcvrpgvc.supabase.co',
+
+  SUPABASE_ANON_KEY: 'sb_publishable_TddreNnGYrt2d1654ErsHQ_IxrpyRxE'
 };
