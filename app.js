@@ -975,11 +975,11 @@ async function analyse() {
   analysing = true; $('analysis').hidden = false; ui();
   const ev = [];                                   // Bewertung aus Sicht von Weiß (Centipawn)
   for (let i = 0; i < fens.length; i++) {
-    $('anaInfo').textContent = `${engName} analysiert Stellung ${i + 1} von ${fens.length} …`;
+    $('anaInfo').textContent = `${engName} analysiert Stellung ${i + 1} von ${fens.length} · 0,45 s pro Stellung …`;
     const c = new Chess(fens[i]);
     if (c.isGameOver()) { ev.push({ cp: c.isCheckmate() ? (c.turn() === 'w' ? -10000 : 10000) : 0 }); continue; }
     let last = null;
-    const bm = await go(fens[i], 'movetime 200', 20, x => (last = x));
+    const bm = await go(fens[i], 'movetime 450', 20, x => (last = x));
     if (run !== anaRun) return;
     if (!bm) { $('anaInfo').textContent = 'Analyse abgebrochen.'; analysing = false; ui(); return; }
     const sg = c.turn() === 'w' ? 1 : -1;

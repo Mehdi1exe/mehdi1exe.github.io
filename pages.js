@@ -90,30 +90,42 @@
       outlet.appendChild(box);
       rememberAndMove('lookbox', box, true); $('lookbox').open = true;
     } else if (route === 'analysis') {
-      outlet.innerHTML = title('NACH DER PARTIE', 'Partieanalyse', 'Bewertungsverlauf, Zugqualität und Genauigkeit für beide Seiten. Die Analyse nutzt die lokal verfügbare Schach-Engine.') +
-        `<div class="analysis-actions"><button id="runAnalysisPage" class="page-action">Analyse starten / aktualisieren</button><span class="analysis-note" id="analysisPageHint">Die Analyse kann je nach Gerät etwas dauern.</span></div>
-        <div class="analysis-overview"><div class="analysis-stat"><strong id="analysisWhite">—</strong><span>Genauigkeit Weiß</span></div><div class="analysis-stat"><strong id="analysisBlack">—</strong><span>Genauigkeit Schwarz</span></div><div class="analysis-stat"><strong id="analysisEngine">Engine</strong><span>Analysemodus</span></div></div>
-        <div class="page-panel" id="analysisResultsPanel"><h2>Bewertungsverlauf &amp; Zug-für-Zug-Analyse</h2></div>`;
-      rememberAndMove('analysis', $('analysisResultsPanel'), true);
-      const info = $('anaInfo');
+      outlet.innerHTML = title('CHESS.DE GAME REVIEW', 'Partie-Review', 'Analysiere deine Partie Zug für Zug: Bewertungsverlauf, Genauigkeit und alternative Züge.') +
+        `<div class="review-toolbar"><div class="review-tabs" role="tablist" aria-label="Analyseansicht"><button class="review-tab active" data-review-tab="overview" role="tab" aria-selected="true">Übersicht</button><button class="review-tab" data-review-tab="moves" role="tab" aria-selected="false">Züge</button></div><button id="runAnalysisPage" class="page-action">♟ Analyse starten</button></div>
+        <p class="analysis-note" id="analysisPageHint">Starte die Analyse nach einer beendeten Partie. Die Berechnung läuft lokal mit der verfügbaren Schach-Engine.</p>
+        <div class="review-stats"><div class="review-stat"><span>Weiß · Genauigkeit</span><strong id="analysisWhite">—</strong></div><div class="review-stat"><span>Schwarz · Genauigkeit</span><strong id="analysisBlack">—</strong></div><div class="review-stat"><span>Engine</span><strong id="analysisEngine">Bereit</strong></div><div class="review-stat"><span>Analysierte Züge</span><strong id="analysisMoveCount">—</strong></div></div>
+        <div class="review-layout"><section class="page-panel review-graph-panel"><div class="review-panel-head"><div><span class="eyebrow">PARTIEVERLAUF</span><h2>Bewertung</h2></div><span class="review-legend"><i></i> Weiß-Vorteil</span></div><div id="reviewGraphMount"></div><p class="analysis-note">Die Kurve zeigt, wie sich die Stellung während der Partie verändert hat.</p></section><section class="page-panel review-moves-panel"><div class="review-panel-head"><div><span class="eyebrow">ZUG FÜR ZUG</span><h2>Zugqualität</h2></div><span class="analysis-chip">ENGINE</span></div><div id="reviewMovesMount"></div></section></div>
+        <section class="page-panel review-info-panel"><h2>Analyse-Details</h2><p id="reviewInfoMount" class="analysis-note">Noch keine Analyse durchgeführt.</p><div class="review-key"><span><i class="best"></i Bester Zug</span><span><i class="good"></i>Gut / solide</span><span><i class="inacc"></i>Ungenauigkeit</span><span><i class="mistake"></i>Fehler / Patzer</span></div></section>`;
+      rememberAndMove('analysis', $('reviewMovesMount'), true);
+      const graph = $('graph'), list = $('anaList'), info = $('anaInfo');
+      if (graph) $('reviewGraphMount').appendChild(graph);
+      if (list) $('reviewMovesMount').appendChild(list);
+      if (info) $('reviewInfoMount').appendChild(info);
       $('runAnalysisPage').addEventListener('click', () => {
         const btn = $('analyse');
         if (btn) btn.click();
-        $('analysisPageHint').textContent = 'Analyse läuft – die Ergebnisse erscheinen hier.';
+        $('analysisPageHint').textContent = 'Analyse läuft … Bitte warte, bis die Engine alle Stellungen geprüft hat.';
       });
       const refreshStats = () => {
-        const text = $('anaInfo')?.textContent || '';
-        const w = text.match(/Weiß\s+(\d+)\s*%/i);
-        const b = text.match(/Schwarz\s+(\d+)\s*%/i);
+        const text = info?.textContent || '';
+        const w = text.match(/Weiß\s+(\d+)\s*%/i), b = text.match(/Schwarz\s+(\d+)\s*%/i);
         if (w) $('analysisWhite').textContent = w[1] + '%';
         if (b) $('analysisBlack').textContent = b[1] + '%';
         if (/Stockfish/i.test(text)) $('analysisEngine').textContent = 'Stockfish';
         else if (/Notfall-Engine/i.test(text)) $('analysisEngine').textContent = 'Basis-Engine';
+        if (list && list.children.length) $('analysisMoveCount').textContent = list.children.length;
+        if (text) $('analysisPageHint').textContent = 'Analyse abgeschlossen. Wähle einen Zug aus der Liste, um die Bewertung nachzuvollziehen.';
       };
       refreshStats();
-      // Observe engine output as results arrive.
       if (info) new MutationObserver(refreshStats).observe(info, {childList:true,subtree:true,characterData:true});
-      if (list && !list.children.length) $('analysisMovesPanel').insertAdjacentHTML('beforeend','<div class="page-empty">Noch keine Analyse vorhanden. Starte eine Partie und klicke anschließend auf „Analyse starten“.</div>');
+      if (list) new MutationObserver(refreshStats).observe(list, {childList:true,subtree:true,characterData:true});
+      outlet.querySelectorAll('[data-review-tab]').forEach(tab => tab.addEventListener('click', () => {
+        outlet.querySelectorAll('[data-review-tab]').forEach(t => { const active=t===tab; t.classList.toggle('active',active); t.setAttribute('aria-selected',String(active)); });
+        const movesOnly = tab.dataset.reviewTab === 'moves';
+        $('reviewGraphMount').closest('.review-graph-panel').hidden = movesOnly;
+        $('reviewMovesMount').closest('.review-moves-panel').hidden = !movesOnly;
+        $('reviewInfoMount').closest('.review-info-panel').hidden = movesOnly;
+      }));
     }
   }
 

@@ -908,3 +908,27 @@ body.page-open .product-rail { display:none !important; }
 #subpage #analysis #anaList li{min-width:0}
 #subpage #analysisResultsPanel{padding:1rem}
 @media(max-width:700px){#subpage #analysis #anaList{grid-template-columns:1fr}}
+
+
+/* Version 14: chess.de Game Review workspace */
+.review-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:.3rem 0 .7rem}
+.review-tabs{display:flex;gap:.35rem;padding:.25rem;background:var(--bg-raised);border:1px solid var(--line);border-radius:12px}
+.review-tab{border:0;background:transparent;color:var(--muted);font:700 .88rem inherit;padding:.65rem 1rem;border-radius:9px;cursor:pointer}
+.review-tab.active{background:var(--panel);color:var(--text);box-shadow:0 2px 9px rgba(0,0,0,.1)}
+.review-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:.9rem 0}
+.review-stat{padding:1rem;border-radius:14px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.review-stat span{display:block;color:var(--muted);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.055em}
+.review-stat strong{display:block;font:750 clamp(1.2rem,2.4vw,1.8rem) 'Space Grotesk',sans-serif;margin-top:.25rem}
+.review-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:.9rem;align-items:start}
+.review-panel-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.6rem}
+.review-panel-head h2{margin:.2rem 0 0;font:750 1.15rem 'Space Grotesk',sans-serif}
+.review-legend,.review-key{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.76rem}
+.review-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#83b77c;margin-right:.25rem}
+#reviewGraphMount #graph{display:block;width:100%;height:230px;border-radius:10px;background:#222c34}
+#reviewMovesMount #anaList{list-style:none;padding:0;margin:.4rem 0 0;max-height:520px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+#reviewMovesMount #anaList li{padding:.62rem .7rem;border:1px solid var(--line);border-radius:9px;background:var(--bg-raised);font-size:.84rem;min-width:0}
+#reviewMovesMount #anaList li b{color:var(--muted);margin-right:.25rem}
+#reviewMovesMount #anaList .ok{color:#4d9b69;font-weight:800}#reviewMovesMount #anaList .warn{color:#c28a32;font-weight:800}#reviewMovesMount #anaList .bad{color:#d65c57;font-weight:800}
+.review-info-panel{margin-top:.9rem}.review-info-panel #anaInfo{margin:.25rem 0}.review-key{margin-top:.8rem}.review-key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.25rem}.review-key .best,.review-key .good{background:#4d9b69}.review-key .inacc{background:#c28a32}.review-key .mistake{background:#d65c57}
+@media(max-width:850px){.review-layout{grid-template-columns:1fr}.review-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#reviewMovesMount #anaList{grid-template-columns:1fr}.review-stat{padding:.75rem}}
